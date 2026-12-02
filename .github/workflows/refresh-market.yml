@@ -1,0 +1,115 @@
+name: Refresh market and deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      full_refresh:
+        description: 'Collect the full public-data universe (use for first run)'
+        type: boolean
+        default: true
+  schedule:
+    # 02:17 Asia/Seoul. GitHub may delay scheduled execution.
+    - cron: '17 17 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: market-refresh-pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.event_name == 'workflow_dispatch' || vars.AUTO_UPDATE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+      pages: read
+    outputs:
+      refresh_status: ${{ steps.result.outputs.status }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Check the one required data key
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: |
+          python -c "import os,sys; ok=bool(os.environ.get('DART_API_KEY')); print('DART key present' if ok else 'Add DART_API_KEY in repository Actions Secrets'); sys.exit(not ok)"
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6.0.0
+      - name: Refresh DART and NAVER public data
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          AUTO_UPDATE_ENABLED: ${{ vars.AUTO_UPDATE_ENABLED }}
+          FULL_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.full_refresh }}
+        run: |
+          if [ "$FULL_REFRESH" = 'true' ]; then
+            python scripts/refresh-market.py --full
+          else
+            python scripts/refresh-market.py --limit 400
+          fi
+      - name: Validate and build
+        run: |
+          python -m unittest discover -s test -p 'test_*.py'
+          npm test
+          npm run build
+      - name: Check static output and credential exclusion
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: node scripts/check-static.mjs
+      - name: Record refresh result
+        id: result
+        run: |
+          python -c "import json,os; s=json.load(open('config/refresh-status.json')); value=s.get('status'); assert value in ('ok','partial','failed','not_configured'); open(os.environ['GITHUB_OUTPUT'],'a').write('status='+value+'\n')"
+      - name: Save validated public data
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for file in config/market-financials.json config/market-public.json config/refresh-status.json config/refresh-state.json; do
+            if [ -f "$file" ]; then git add "$file"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh public screening data [skip ci]'
+            git push origin "HEAD:$DEFAULT_BRANCH"
+          fi
+      - name: Upload the complete site
+        uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: dist
+      - name: Keep sanitized refresh report
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: market-refresh-report
+          path: config/refresh-status.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
+      - name: Report retained data after a partial refresh
+        if: needs.refresh.outputs.refresh_status != 'ok'
+        run: |
+          echo 'The site was published with some previous data. Inspect market-refresh-report and the source timestamps.'
+          exit 1

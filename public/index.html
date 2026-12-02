@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="기업 소개와 최근 5년 실적, 앞으로의 공개 전망을 한눈에 확인하는 종목 스크리너"><title>Equity Snapshot · 기업 리서치</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<a href="#main" class="skip-link">본문으로 이동</a>
+<aside class="sidebar" aria-label="리서치 탐색">
+  <a class="brand" href="/"><span class="brand-mark">eq<span>.</span></span><span>equity<br><b>snapshot</b></span></a>
+  <div class="workspace-label">PERSONAL RESEARCH</div>
+  <nav class="navigation"><a href="#screener-view" data-view="screener" class="nav-current"><span aria-hidden="true">▦</span> 종목 스크리너</a><a href="#company-overview" data-view="overview"><span aria-hidden="true">◫</span> 기업 개요</a><a href="#financials" data-view="dashboard"><span aria-hidden="true">▥</span> 실적 대시보드</a><a href="#sources" data-view="dashboard"><span aria-hidden="true">◎</span> 데이터 출처</a></nav>
+  <div class="watchlist-heading"><span id="watchlist-label">샘플 기업</span><span id="company-count">3</span></div><div id="watchlist" class="watchlist"></div>
+  <div class="sidebar-source"><span class="sidebar-caption">FREE PUBLIC DATA</span><strong>DART · 네이버 증권</strong><span>과거 실적 · 앞으로의 전망</span><a href="#sources">데이터 연결 상태 확인</a></div>
+  <div class="sidebar-bottom"><span class="avatar">R</span><div>나의 리서치 공간<small>Equity research workspace</small></div></div>
+</aside>
+<div class="workspace">
+<header class="topbar"><div class="breadcrumb">내 워크스페이스 <span>/</span> <b>기업 스냅샷</b></div><div class="top-actions"><a href="#sources" id="connection-badge" class="connection-badge">연결 확인 중</a><label><span class="sr-only">데이터 모드</span><select id="mode"><option value="demo">샘플 미리보기</option><option value="live">실제 데이터</option></select></label></div></header>
+<main id="main">
+  <div class="page-heading"><div><p class="eyebrow" id="page-eyebrow">MARKET SCREENER</p><h1 id="page-title">기업을 찾고, 흐름을 한눈에</h1><p class="muted" id="page-description">회사 소개 · 과거 5년 실적 · 앞으로 2~3년의 공개 전망</p></div><div class="heading-actions"><button id="open-screener" class="quiet" hidden>종목 목록</button><button id="download" class="quiet" hidden>기업 CSV</button></div></div>
+  <div id="notice" class="notice" role="status">샘플 미리보기 · 가상 기업과 수치로 구성한 화면입니다.</div>
+  <section id="screener-view" aria-labelledby="screener-title">
+    <div class="screener-intro"><div><h2 id="screener-title">종목 스크리너</h2><p id="universe-note" class="muted">종목 목록과 데이터 범위를 확인하는 중입니다.</p></div><button id="screen-download" class="quiet" disabled>검색 결과 CSV</button></div>
+    <div id="coverage-cards" class="coverage-cards" aria-label="실제 데이터 제공 범위"></div>
+    <form id="screener-filters" class="screener-filters" role="search" aria-label="종목 조건 검색">
+      <label class="screen-query">기업명·종목코드<input id="screen-query" type="search" placeholder="예: SK바이오팜 또는 326030" autocomplete="off"></label>
+      <label>시장<select id="screen-market"><option value="all">전체 시장</option><option value="KOSPI">코스피</option><option value="KOSDAQ">코스닥</option></select></label>
+      <label>업종<select id="screen-sector"><option value="all">전체 업종</option></select></label>
+      <label>데이터 범위<select id="screen-coverage"><option value="all">전체 종목 포함</option><option value="financials">실적 제공</option><option value="consensus">전망 제공</option><option value="missing">실적 미확보</option></select></label>
+      <label>최소 시가총액 · 억원<input id="screen-cap-min" type="number" min="0" step="any" placeholder="제한 없음"></label>
+      <label>최대 시가총액 · 억원<input id="screen-cap-max" type="number" min="0" step="any" placeholder="제한 없음"></label>
+      <label>매출 YoY 최소 · %<input id="screen-growth-min" type="number" step="any" placeholder="예: 10"></label>
+      <label>영업이익률 최소 · %<input id="screen-opm-min" type="number" step="any" placeholder="예: 15"></label>
+      <label>PER 최대 · 연간 실적, 배<input id="screen-per-max" type="number" min="0" step="any" placeholder="제한 없음"></label>
+      <div class="filter-actions"><label class="checkbox-label"><input id="screen-profitable" type="checkbox">영업이익 흑자</label><button id="screen-reset" type="button" class="quiet">조건 초기화</button></div>
+    </form>
+    <p class="screen-definition">금액은 억원, 실적은 행에 표시된 기간 기준입니다. 매출 YoY는 전년 같은 기간과 비교합니다. PER은 최근 연간 실제 EPS 기준이며, 숫자 조건을 적용하면 해당 값이 없는 종목은 제외됩니다.</p>
+    <div class="screen-results-heading"><p id="screen-result-count" role="status">불러오는 중</p><label>정렬<select id="screen-sort"><option value="marketCap:desc">시가총액 높은 순</option><option value="marketCap:asc">시가총액 낮은 순</option><option value="revenueYoy:desc">매출 성장률 높은 순</option><option value="opm:desc">영업이익률 높은 순</option><option value="per:asc">PER 낮은 순</option><option value="name:asc">기업명 순</option></select></label></div>
+    <div class="table-card screen-table-wrap"><div id="screen-table" class="table-scroll" tabindex="0" aria-label="종목 스크리닝 결과"></div><div id="screen-empty" class="table-empty" hidden></div></div>
+    <div class="screen-pagination"><span id="screen-page-summary"></span><div><button id="screen-prev" class="quiet" disabled>이전</button><span id="screen-page" aria-live="polite">1 / 1</span><button id="screen-next" class="quiet" disabled>다음</button></div></div>
+    <p id="universe-source" class="footnote"></p>
+  </section>
+  <div id="company-detail" hidden>
+  <section id="overview" class="company-bar" aria-label="선택 기업"><div class="company-identity"><div id="company-symbol" class="company-symbol" aria-hidden="true">E</div><div><div class="company-title"><h2 id="company-name">기업 선택</h2><span id="company-basis" class="pill">연결</span></div><p id="company-meta" class="muted"></p></div></div><div class="search-wrap"><label for="search" class="sr-only">기업명 또는 종목코드 검색</label><div class="search-field"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="기업명 또는 종목코드 검색" autocomplete="off"></div><select id="company" aria-label="기업 선택"></select></div></section>
+  <p id="search-count" class="search-count"></p>
+  <section class="summary" aria-label="기업과 데이터 요약"><div><span>현재가</span><strong id="price">—</strong></div><div><span>시가총액</span><strong id="market-cap">—</strong></div><div><span>추정치 출처</span><strong id="forecast-source">—</strong></div><div><span>추정 기준일</span><strong id="forecast-date">—</strong></div></section>
+  <div class="company-tabs" role="tablist" aria-label="기업 보기"><button id="tab-overview" role="tab" aria-selected="true" aria-controls="company-overview" tabindex="0" data-company-view="overview">기업 개요</button><button id="tab-dashboard" role="tab" aria-selected="false" aria-controls="dashboard-view" tabindex="-1" data-company-view="dashboard">실적 대시보드</button><span>사업을 이해하고, 숫자를 확인하세요.</span></div>
+  <section id="company-overview" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+    <article class="profile-intro"><p class="eyebrow">BUSINESS AT A GLANCE</p><h2 id="profile-headline">기업 개요를 불러오는 중입니다.</h2><p id="profile-summary" class="profile-summary"></p><div id="profile-details" class="profile-details"></div><div id="profile-provenance" class="profile-provenance"></div></article>
+    <div class="profile-grid"><article class="profile-card"><h3>무엇을 파는 회사인가요?</h3><div id="profile-businesses" class="business-list"></div></article><article class="profile-card"><h3>매출은 어떻게 발생하나요?</h3><p id="profile-model" class="profile-model"></p><div class="profile-mix-summary"><span id="profile-mix-period">최근 분기 매출 구성</span><strong id="profile-mix-leader">—</strong><p id="profile-mix-note"></p><button class="quiet" id="view-revenue-mix">매출 구성 자세히 보기</button></div></article></div>
+    <div class="profile-next"><span>사업을 확인했다면 실적과 추정치로 이어서 살펴보세요.</span><button id="view-dashboard" class="quiet">실적 대시보드 보기</button></div>
+  </section>
+  <article id="company-brief" class="company-brief" hidden><span>어떤 회사인가요?</span><h2 id="company-brief-headline"></h2><p id="company-brief-copy"></p></article>
+  <div id="dashboard-view" role="tabpanel" aria-labelledby="tab-dashboard" tabindex="0" hidden>
+  <div id="dashboard-unavailable" class="coverage-message" hidden><h2>이 기업의 실적 자료는 아직 준비되지 않았습니다.</h2><p>종목 스크리너의 ‘실적 제공’ 조건을 선택하면 현재 자료가 있는 기업을 확인할 수 있습니다.</p><button class="quiet" id="open-covered-company">SK바이오팜 대시보드 보기</button></div>
+  <div id="dashboard-content">
+  <section id="financials" aria-labelledby="financials-title"><div class="section-heading"><div><h2 id="financials-title">실적과 밸류에이션</h2><p id="period-label" class="muted">최근 5개년 + 연간 추정</p></div><div class="toolbar"><div class="segment" aria-label="실적 기간"><button data-frequency="annual" aria-pressed="true">연간</button><button data-frequency="quarterly" aria-pressed="false">분기</button></div><button id="refresh" class="quiet" title="저장된 최신 수집 데이터를 다시 읽습니다">새로 읽기</button></div></div>
+  <div class="grid" aria-label="기업 분석 차트">
+    <article class="panel"><div class="panel-top"><h3>매출액</h3><select id="revenue-line" aria-label="매출 차트 보조 지표"><option value="revenueYoy">YoY</option><option value="gpm">GPM</option></select></div><div id="revenue-kpi" class="kpi"></div><div id="revenue-chart" class="chart"></div><div class="legend"><span class="bar-key">실적</span><span class="bar-key estimate-key">추정</span><span id="revenue-legend" class="line-key">YoY</span></div></article>
+    <article class="panel"><div class="panel-top"><h3 id="profit-title">영업이익</h3><select id="profit-type" aria-label="이익 지표 선택"><option value="operatingProfit">영업이익</option><option value="netIncome">순이익 · 전체</option><option value="netIncomeParent">순이익 · 지배주주</option></select></div><div id="profit-kpi" class="kpi"></div><div id="profit-chart" class="chart"></div><div class="legend"><span class="bar-key">실적</span><span class="bar-key estimate-key">추정</span><span id="profit-legend" class="line-key">영업이익률</span></div></article>
+    <article class="panel revenue-mix-panel" id="revenue-mix-panel" tabindex="-1"><div class="panel-top"><h3>매출 구성</h3><span id="mix-period" class="metric-tag">최근 분기</span></div><p id="mix-basis" class="mix-basis">최근 단독 분기 · 연결 기준</p><div id="revenue-mix"></div><div id="mix-source" class="footnote mix-source"></div></article>
+    <article class="panel"><div class="panel-top"><h3>재무건전성</h3><span id="cash-basis" class="metric-tag">기말 잔액</span></div><div id="cash-kpi" class="kpi"></div><div id="cash-chart" class="chart"></div><div class="legend"><span class="bar-key">현금및현금성자산</span><span class="line-key">부채비율</span></div></article>
+    <article class="panel"><div class="panel-top"><h3>실적 기준 PER 밴드</h3><span class="metric-tag">실제 EPS × 배수</span></div><div id="valuation-kpi" class="kpi"></div><div id="valuation-chart" class="chart per-band-chart"></div><div id="valuation-note" class="footnote"></div></article>
+    <article class="panel"><div class="panel-top"><h3>예상 성장률</h3><span id="growth-years" class="metric-tag">연간 추정</span></div><p class="growth-intro">규모와 성장률을 함께 확인</p><div id="growth-table"></div><div class="footnote">동일 추정자료 내 전년 대비 · 금액 억원</div></article>
+  </div></section>
+  <section class="outlook" aria-labelledby="outlook-title"><div class="outlook-top"><div><span class="eyebrow">FORWARD LOOK</span><h2 id="outlook-title">앞으로 2~3년, 공개 전망</h2></div><label class="year-label">예상 연도 <select id="forecast-year" aria-label="예상 연도"></select></label></div><div id="forecast-highlights" class="forecast-highlights"></div><p id="outlook-note" class="outlook-note">전년 대비 성장률 · 금액 억원</p></section>
+  <section id="consensus-section" hidden><div class="section-heading"><div><h2>시장 컨센서스</h2><p id="consensus-caption" class="muted"></p></div><span class="unit-label">금액 억원 · EPS/BPS 원</span></div><div id="consensus-table" class="table-card table-scroll"></div><p id="consensus-source" class="footnote"></p></section>
+  <section id="estimates" aria-labelledby="estimates-title"><div class="section-heading"><div><h2 id="estimates-title">공개 전망치</h2><p class="muted" id="estimates-subtitle">공개 자료 · 실적 A / 추정 E</p></div><span class="unit-label">금액 억원 · EPS/BPS 원</span></div><div class="table-card"><div id="estimate-table" class="table-scroll" tabindex="0" aria-label="연간 추정실적 표"></div><div id="estimate-empty" class="table-empty" hidden></div></div></section>
+  </div>
+  </div>
+  <div id="issues" class="issues" role="status"></div>
+  <section id="sources" class="sources" aria-labelledby="sources-title"><div class="source-heading"><span class="provider-mark">DATA</span><div><h2 id="sources-title">실제 자료의 출처와 기준일</h2><p>DART 공시 실적과 네이버 증권 공개 자료를 사용합니다.</p></div><span id="source-company-link"></span></div><div id="source-status" class="source-status"></div><p class="source-note">자료별 기준일을 확인하세요. PER 밴드는 연간 실제 EPS로 계산합니다.</p></section>
+  <details class="data-details"><summary>원자료와 계산 기준</summary><p>연결 기준 우선 · 단독 분기 실적 · 금액 억원 · 비율 % · A 실적 / E 추정<br>현금은 현금및현금성자산만 포함합니다. 자본이 0 이하이면 부채비율을 계산하지 않습니다. 자료 없음과 0을 구분합니다. 추정 기준일과 수집 시각은 서로 다릅니다.</p><div id="data-table" class="table-scroll" tabindex="0" aria-label="실적 원자료 표"></div></details>
+  </div>
+  <footer><span>equity snapshot <span class="footer-divider">/</span> 나의 기업 리서치</span><span id="updated">아직 수집되지 않음</span></footer>
+</main></div><script type="module" src="/app.mjs"></script>
+</body></html>

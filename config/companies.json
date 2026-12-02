@@ -1,0 +1,6 @@
+[
+  {"ticker":"005930","name":"삼성전자","market":"KOSPI","corpCode":"00126380","basis":"CFS","fiscalMonth":12},
+  {"ticker":"000660","name":"SK하이닉스","market":"KOSPI","corpCode":null,"basis":"CFS","fiscalMonth":12},
+  {"ticker":"326030","name":"SK바이오팜","market":"KOSPI","corpCode":null,"basis":"CFS","fiscalMonth":12},
+  {"ticker":"036620","name":"감성코퍼레이션","market":"KOSDAQ","corpCode":null,"basis":"CFS","fiscalMonth":12}
+]

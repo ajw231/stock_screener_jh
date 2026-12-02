@@ -1,0 +1,3985 @@
+{
+  "schemaVersion": 1,
+  "description": "Immutable verified 2026-12-02 regression inputs. Never refreshed by market collectors.",
+  "asOf": "2026-12-02",
+  "sourceFiles": [
+    {
+      "name": "2023_4Q_BS_20261202032307.zip",
+      "sha256": "45e1d930560a8e4e3bea0524879c390bfc90941f9cbc9e1c268e094975ff6155",
+      "bytes": 6479675,
+      "retrievedAt": "2026-12-01T18:58:21.180090Z",
+      "fileGenerationTimestamp": "20261202032307",
+      "members": 10,
+      "rawRows": 215291,
+      "universeRows": 183593
+    },
+    {
+      "name": "2023_4Q_PL_20261202032619.zip",
+      "sha256": "4c14224bd6b564e0a55f6ace2dd4d369fe3596130a8b91fabff86b528c4612ce",
+      "bytes": 3775331,
+      "retrievedAt": "2026-12-01T18:58:17.782272Z",
+      "fileGenerationTimestamp": "20261202032619",
+      "members": 12,
+      "rawRows": 122903,
+      "universeRows": 102797
+    },
+    {
+      "name": "2025_4Q_BS_20261128030408.zip",
+      "sha256": "1a65e40bdd8dd15f1a76bbb75d23a94d20c2bbf39fdd88260070c0efa0b24b60",
+      "bytes": 6713073,
+      "retrievedAt": "2026-12-01T18:58:09.788564Z",
+      "fileGenerationTimestamp": "20261128030408",
+      "members": 10,
+      "rawRows": 223328,
+      "universeRows": 197316
+    },
+    {
+      "name": "2025_4Q_PL_20261128030804.zip",
+      "sha256": "3eae52070995ae84711c59846dff14d9b2ce20cc7a190a4310baf93f8f6862a4",
+      "bytes": 3836045,
+      "retrievedAt": "2026-12-01T18:58:06.404701Z",
+      "fileGenerationTimestamp": "20261128030804",
+      "members": 12,
+      "rawRows": 127015,
+      "universeRows": 110553
+    },
+    {
+      "name": "2026_1Q_BS_20261201030357.zip",
+      "sha256": "f72a99c3c198dbf3efaaac8efe6174d8ef827b65782fd18187cc4be8232b4e54",
+      "bytes": 5154400,
+      "retrievedAt": "2026-12-01T18:57:49.633642Z",
+      "fileGenerationTimestamp": "20261201030357",
+      "members": 10,
+      "rawRows": 213833,
+      "universeRows": 189560
+    },
+    {
+      "name": "2026_1Q_PL_20261201030749.zip",
+      "sha256": "2a5a9b8b3ce9996d56424e44c46b484ebb09e2b05567b92ab58dce5e7f50cf07",
+      "bytes": 2835749,
+      "retrievedAt": "2026-12-01T18:57:46.197350Z",
+      "fileGenerationTimestamp": "20261201030749",
+      "members": 12,
+      "rawRows": 118167,
+      "universeRows": 102884
+    },
+    {
+      "name": "2026_2Q_BS_20261128035534.zip",
+      "sha256": "e6dad240016ef34e756d777f3227557f1d6580f0900cf997b6b3b57fce696e7f",
+      "bytes": 5247063,
+      "retrievedAt": "2026-12-01T18:57:55.698389Z",
+      "fileGenerationTimestamp": "20261128035534",
+      "members": 10,
+      "rawRows": 213790,
+      "universeRows": 190418
+    },
+    {
+      "name": "2026_2Q_PL_20261128035856.zip",
+      "sha256": "1bff6155c0686d646de29cb2cfbf1a463cdadf25c77febcc95d1ff69b988b93e",
+      "bytes": 3865614,
+      "retrievedAt": "2026-12-01T18:57:52.486192Z",
+      "fileGenerationTimestamp": "20261128035856",
+      "members": 12,
+      "rawRows": 119029,
+      "universeRows": 104295
+    },
+    {
+      "name": "2026_3Q_BS_20261201033109.zip",
+      "sha256": "74b7de1cdf2b1c58428f9a056bbab2781a96f3abb46e53dcb0bda196c04b98e0",
+      "bytes": 5246523,
+      "retrievedAt": "2026-12-01T18:57:43.465921Z",
+      "fileGenerationTimestamp": "20261201033109",
+      "members": 10,
+      "rawRows": 214910,
+      "universeRows": 192033
+    },
+    {
+      "name": "2026_3Q_PL_20261201033448.zip",
+      "sha256": "03106b82664d287a701a2f2fe338db3ef090b5b63b50552af136cbe243877954",
+      "bytes": 3876676,
+      "retrievedAt": "2026-12-01T18:57:24.275994Z",
+      "fileGenerationTimestamp": "20261201033448",
+      "members": 12,
+      "rawRows": 118850,
+      "universeRows": 104468
+    }
+  ],
+  "universeSource": {
+    "label": "KRX KIND 상장법인목록",
+    "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage",
+    "sha256": "2936c6a47a98ba331eda3b1685966ea689becc40af7326cbd53fd8cd4677f910",
+    "rowCount": 2770,
+    "expectedRowCount": 2770
+  },
+  "snapshots": {
+    "105560": {
+      "basis": "CFS",
+      "financials": [
+        {
+          "year": 2021,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2021",
+          "periodEnd": "2021-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": null,
+          "grossProfit": null,
+          "operatingProfit": 6097617000000,
+          "netIncome": 4384381000000,
+          "netIncomeParent": 4409543000000,
+          "cash": null,
+          "liabilities": 615601914000000,
+          "equity": 48293920000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_BS_20261202032307.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_PL_20261202032619.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2023-12-31",
+          "sourceFiles": [
+            "2023_4Q_BS_20261202032307.zip",
+            "2023_4Q_PL_20261202032619.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2023-12-31",
+            "sourceFiles": [
+              "2023_4Q_BS_20261202032307.zip",
+              "2023_4Q_PL_20261202032619.zip"
+            ]
+          },
+          "gpm": null,
+          "opm": null,
+          "npm": null,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 1274.6985831756876
+        },
+        {
+          "year": 2022,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2022",
+          "periodEnd": "2022-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": null,
+          "grossProfit": null,
+          "operatingProfit": 5289175000000,
+          "netIncome": 3931401000000,
+          "netIncomeParent": 4152992000000,
+          "cash": null,
+          "liabilities": 634557025000000,
+          "equity": 54107801000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_BS_20261202032307.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_PL_20261202032619.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2023-12-31",
+          "sourceFiles": [
+            "2023_4Q_BS_20261202032307.zip",
+            "2023_4Q_PL_20261202032619.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2023-12-31",
+            "sourceFiles": [
+              "2023_4Q_BS_20261202032307.zip",
+              "2023_4Q_PL_20261202032619.zip"
+            ]
+          },
+          "gpm": null,
+          "opm": null,
+          "npm": null,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 1172.7643949159938
+        },
+        {
+          "year": 2023,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2023",
+          "periodEnd": "2023-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": null,
+          "grossProfit": null,
+          "operatingProfit": 6385021000000,
+          "netIncome": 4526334000000,
+          "netIncomeParent": 4594835000000,
+          "cash": null,
+          "liabilities": 657089226000000,
+          "equity": 58636190000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_BS_20261128030408.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2025-12-31",
+          "sourceFiles": [
+            "2025_4Q_BS_20261128030408.zip",
+            "2025_4Q_PL_20261128030804.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2025-12-31",
+            "sourceFiles": [
+              "2025_4Q_BS_20261128030408.zip",
+              "2025_4Q_PL_20261128030804.zip"
+            ]
+          },
+          "gpm": null,
+          "opm": null,
+          "npm": null,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 1120.620603078065
+        },
+        {
+          "year": 2024,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2024",
+          "periodEnd": "2024-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": null,
+          "grossProfit": null,
+          "operatingProfit": 8045261000000,
+          "netIncome": 5028606000000,
+          "netIncomeParent": 5078221000000,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_3Q_BS_20261201033109.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_3Q_BS_20261201033109.zip"
+            ]
+          },
+          "gpm": null,
+          "opm": null,
+          "npm": null,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2025",
+          "periodEnd": "2025-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": null,
+          "grossProfit": null,
+          "operatingProfit": 8517711000000,
+          "netIncome": 5840715000000,
+          "netIncomeParent": 5833162000000,
+          "cash": null,
+          "liabilities": 737093044000000,
+          "equity": 60829989000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_3Q_BS_20261201033109.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_3Q_BS_20261201033109.zip"
+            ]
+          },
+          "gpm": null,
+          "opm": null,
+          "npm": null,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 1211.7264134307175
+        },
+        {
+          "year": 2026,
+          "quarter": 1,
+          "frequency": "quarterly",
+          "period": "2026Q1",
+          "periodEnd": "2026-03-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": null,
+          "grossProfit": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "netIncomeParent": null,
+          "cash": null,
+          "liabilities": 768600691000000,
+          "equity": 61140136000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_BS_20261201030357.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-03-31",
+          "sourceFiles": [
+            "2026_1Q_BS_20261201030357.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-03-31",
+            "sourceFiles": [
+              "2026_1Q_BS_20261201030357.zip"
+            ]
+          },
+          "gpm": null,
+          "opm": null,
+          "npm": null,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 1257.1131523161807
+        },
+        {
+          "year": 2026,
+          "quarter": 2,
+          "frequency": "quarterly",
+          "period": "2026Q2",
+          "periodEnd": "2026-06-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": null,
+          "grossProfit": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "netIncomeParent": null,
+          "cash": null,
+          "liabilities": 804187383000000,
+          "equity": 62701822000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_BS_20261128035534.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-06-30",
+          "sourceFiles": [
+            "2026_2Q_BS_20261128035534.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-06-30",
+            "sourceFiles": [
+              "2026_2Q_BS_20261128035534.zip"
+            ]
+          },
+          "gpm": null,
+          "opm": null,
+          "npm": null,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 1282.558237302897
+        },
+        {
+          "year": 2026,
+          "quarter": 3,
+          "frequency": "quarterly",
+          "period": "2026Q3",
+          "periodEnd": "2026-09-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": null,
+          "grossProfit": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "netIncomeParent": null,
+          "cash": null,
+          "liabilities": 788943073000000,
+          "equity": 62497278000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2026_3Q_BS_20261201033109.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2026_3Q_BS_20261201033109.zip"
+            ]
+          },
+          "gpm": null,
+          "opm": null,
+          "npm": null,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 1262.3638952723668
+        }
+      ],
+      "issues": [
+        "단독 3개월 금액이 구분되지 않는 금융업 분기 손익은 표시하지 않았습니다."
+      ],
+      "sourceKind": "market_public_snapshot",
+      "checkedAt": "2026-12-02",
+      "sources": [
+        {
+          "label": "금융감독원 DART 재무정보 일괄다운로드",
+          "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do"
+        }
+      ],
+      "company": {
+        "ticker": "105560",
+        "name": "KB금융",
+        "market": "KOSPI",
+        "sector": "기타 금융업",
+        "products": "-",
+        "listedAt": "2008-10-10",
+        "fiscalMonth": 12,
+        "homepage": "http://www.kbfg.com",
+        "region": "서울특별시",
+        "basis": "CFS",
+        "corpCode": null
+      },
+      "mode": "live",
+      "capturedAt": null,
+      "quote": null,
+      "forecasts": {
+        "provider": null,
+        "label": "추정 자료 미확보",
+        "sourceKind": "broker_estimate",
+        "status": "not_connected",
+        "rows": []
+      },
+      "consensus": null,
+      "profile": {
+        "headline": "-",
+        "summary": "KB금융은(는) KOSPI 상장기업입니다. 거래소 분류 업종은 기타 금융업입니다.",
+        "details": [
+          "거래소에 등록된 주요 제품·사업: -",
+          "상장일 2008-10-10 · 소재 지역 서울특별시 · 12월 결산"
+        ],
+        "businessModel": "주요 제품·사업: -",
+        "businesses": [
+          {
+            "name": "주요 제품·사업",
+            "description": "-"
+          }
+        ],
+        "checkedAt": "2026-12-02",
+        "sourceKind": "listing_metadata",
+        "sources": [
+          {
+            "label": "KRX KIND 상장법인목록",
+            "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage",
+            "sha256": "2936c6a47a98ba331eda3b1685966ea689becc40af7326cbd53fd8cd4677f910",
+            "rowCount": 2770,
+            "expectedRowCount": 2770
+          },
+          {
+            "label": "회사 홈페이지",
+            "url": "http://www.kbfg.com"
+          }
+        ]
+      },
+      "revenueMix": null,
+      "valuation": {
+        "per": null,
+        "pbr": null,
+        "status": "unavailable",
+        "reason": "검증된 12개월 선행 EPS·BPS가 없습니다. 연간 추정 PER로 대체하지 않습니다."
+      },
+      "valuationHistory": [],
+      "forecastGrowth": [
+        {
+          "year": 2027,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        },
+        {
+          "year": 2028,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        }
+      ]
+    },
+    "190650": {
+      "basis": "OFS",
+      "financials": [
+        {
+          "year": 2027,
+          "quarter": 1,
+          "frequency": "quarterly",
+          "period": "2027Q1",
+          "periodEnd": "2026-06-30",
+          "fiscalMonth": 3,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": null,
+          "grossProfit": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "netIncomeParent": null,
+          "cash": null,
+          "liabilities": 939600290041,
+          "equity": 99961340547,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_1Q_BS_20261201030357.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-06-30",
+          "sourceFiles": [
+            "2026_1Q_BS_20261201030357.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-06-30",
+            "sourceFiles": [
+              "2026_1Q_BS_20261201030357.zip"
+            ]
+          },
+          "gpm": null,
+          "opm": null,
+          "npm": null,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 939.9636748560981
+        },
+        {
+          "year": 2027,
+          "quarter": 2,
+          "frequency": "quarterly",
+          "period": "2027Q2",
+          "periodEnd": "2026-09-30",
+          "fiscalMonth": 3,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": null,
+          "grossProfit": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "netIncomeParent": null,
+          "cash": null,
+          "liabilities": 852753465502,
+          "equity": 102085443179,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_2Q_BS_20261128035534.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2026_2Q_BS_20261128035534.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2026_2Q_BS_20261128035534.zip"
+            ]
+          },
+          "gpm": null,
+          "opm": null,
+          "npm": null,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 835.3330689927592
+        }
+      ],
+      "issues": [
+        "단독 3개월 금액이 구분되지 않는 금융업 분기 손익은 표시하지 않았습니다.",
+        "비12월 결산: 회계연도 종료 연도와 실제 기간말을 표시하며, 기간을 확인할 수 없는 전기 비교값은 제외했습니다."
+      ],
+      "sourceKind": "market_public_snapshot",
+      "checkedAt": "2026-12-02",
+      "sources": [
+        {
+          "label": "금융감독원 DART 재무정보 일괄다운로드",
+          "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do"
+        }
+      ],
+      "company": {
+        "ticker": "190650",
+        "name": "코리아에셋투자증권",
+        "market": "KOSDAQ",
+        "sector": "금융 지원 서비스업",
+        "products": "IB금융자문, 채권인수 및 매매, 투자중개, 펀드운용 등",
+        "listedAt": "2019-11-20",
+        "fiscalMonth": 3,
+        "homepage": "http://www.kasset.co.kr",
+        "region": "서울특별시",
+        "basis": "OFS",
+        "corpCode": null
+      },
+      "mode": "live",
+      "capturedAt": null,
+      "quote": null,
+      "forecasts": {
+        "provider": null,
+        "label": "추정 자료 미확보",
+        "sourceKind": "broker_estimate",
+        "status": "not_connected",
+        "rows": []
+      },
+      "consensus": null,
+      "profile": {
+        "headline": "IB금융자문, 채권인수 및 매매, 투자중개, 펀드운용 등",
+        "summary": "코리아에셋투자증권은(는) KOSDAQ 상장기업입니다. 거래소 분류 업종은 금융 지원 서비스업입니다.",
+        "details": [
+          "거래소에 등록된 주요 제품·사업: IB금융자문, 채권인수 및 매매, 투자중개, 펀드운용 등",
+          "상장일 2019-11-20 · 소재 지역 서울특별시 · 3월 결산"
+        ],
+        "businessModel": "주요 제품·사업: IB금융자문, 채권인수 및 매매, 투자중개, 펀드운용 등",
+        "businesses": [
+          {
+            "name": "주요 제품·사업",
+            "description": "IB금융자문, 채권인수 및 매매, 투자중개, 펀드운용 등"
+          }
+        ],
+        "checkedAt": "2026-12-02",
+        "sourceKind": "listing_metadata",
+        "sources": [
+          {
+            "label": "KRX KIND 상장법인목록",
+            "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage",
+            "sha256": "2936c6a47a98ba331eda3b1685966ea689becc40af7326cbd53fd8cd4677f910",
+            "rowCount": 2770,
+            "expectedRowCount": 2770
+          },
+          {
+            "label": "회사 홈페이지",
+            "url": "http://www.kasset.co.kr"
+          }
+        ]
+      },
+      "revenueMix": null,
+      "valuation": {
+        "per": null,
+        "pbr": null,
+        "status": "unavailable",
+        "reason": "검증된 12개월 선행 EPS·BPS가 없습니다. 연간 추정 PER로 대체하지 않습니다."
+      },
+      "valuationHistory": [],
+      "forecastGrowth": [
+        {
+          "year": 2027,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        },
+        {
+          "year": 2028,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        }
+      ]
+    },
+    "326030": {
+      "company": {
+        "ticker": "326030",
+        "name": "에스케이바이오팜",
+        "market": "KOSPI",
+        "corpCode": null,
+        "basis": "CFS",
+        "fiscalMonth": 12,
+        "sector": "자연과학 및 공학 연구개발업",
+        "products": "신경질환 및 정신질환을 포함한 중추신경 관련 신약 개발",
+        "listedAt": "2020-07-02",
+        "homepage": null,
+        "region": "경기도"
+      },
+      "mode": "live",
+      "sourceKind": "market_public_snapshot",
+      "capturedAt": null,
+      "checkedAt": "2026-12-02",
+      "financials": [
+        {
+          "year": 2021,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2021",
+          "periodEnd": "2021-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 418644529122,
+          "grossProfit": 396308534722,
+          "operatingProfit": 94958200240,
+          "netIncome": 64845640322,
+          "netIncomeParent": null,
+          "cash": 225922278257,
+          "liabilities": 199464892917,
+          "equity": 444187446379,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_BS_20261202032307.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_PL_20261202032619.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2023-12-31",
+          "sourceFiles": [
+            "2023_4Q_BS_20261202032307.zip",
+            "2023_4Q_PL_20261202032619.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2023-12-31",
+            "sourceFiles": [
+              "2023_4Q_BS_20261202032307.zip",
+              "2023_4Q_PL_20261202032619.zip"
+            ]
+          },
+          "gpm": 94.66468737885,
+          "opm": 22.682298139462272,
+          "npm": 15.489427380789419,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 44.905567355185426
+        },
+        {
+          "year": 2022,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2022",
+          "periodEnd": "2022-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 246179120020,
+          "grossProfit": 208410986425,
+          "operatingProfit": -131078028191,
+          "netIncome": -139430877684,
+          "netIncomeParent": null,
+          "cash": 104059702567,
+          "liabilities": 347680678987,
+          "equity": 316560460441,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_BS_20261202032307.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_PL_20261202032619.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2023-12-31",
+          "sourceFiles": [
+            "2023_4Q_BS_20261202032307.zip",
+            "2023_4Q_PL_20261202032619.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2023-12-31",
+            "sourceFiles": [
+              "2023_4Q_BS_20261202032307.zip",
+              "2023_4Q_PL_20261202032619.zip"
+            ]
+          },
+          "gpm": 84.65827094030897,
+          "opm": -53.24498201973872,
+          "npm": -56.637978750055005,
+          "parentNpm": null,
+          "revenueYoy": -41.19614544198205,
+          "debtRatio": 109.83073454677393
+        },
+        {
+          "year": 2023,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2023",
+          "periodEnd": "2023-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 354891555524,
+          "grossProfit": 320809058306,
+          "operatingProfit": -37522197049,
+          "netIncome": -35379488498,
+          "netIncomeParent": -32882849242,
+          "cash": 239700042448,
+          "liabilities": 402219382621,
+          "equity": 320951194568,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_BS_20261128030408.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2025-12-31",
+          "sourceFiles": [
+            "2025_4Q_BS_20261128030408.zip",
+            "2025_4Q_PL_20261128030804.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2025-12-31",
+            "sourceFiles": [
+              "2025_4Q_BS_20261128030408.zip",
+              "2025_4Q_PL_20261128030804.zip"
+            ]
+          },
+          "gpm": 90.39636286423413,
+          "opm": -10.572862742140538,
+          "npm": -9.969098432269522,
+          "parentNpm": -9.265604867224365,
+          "revenueYoy": 44.15989280291848,
+          "debtRatio": 125.32104239785954
+        },
+        {
+          "year": 2024,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2024",
+          "periodEnd": "2024-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 547596283214,
+          "grossProfit": 504495368894,
+          "operatingProfit": 96339659521,
+          "netIncome": 226973435375,
+          "netIncomeParent": 240738037875,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_3Q_BS_20261201033109.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_3Q_BS_20261201033109.zip"
+            ]
+          },
+          "gpm": 92.12907106179969,
+          "opm": 17.59319090983504,
+          "npm": 41.44904600937531,
+          "parentNpm": 43.96268660956558,
+          "revenueYoy": 54.29960918778978,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 1,
+          "frequency": "quarterly",
+          "period": "2025Q1",
+          "periodEnd": "2025-03-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 144377256058,
+          "grossProfit": 133878733665,
+          "operatingProfit": 25671834120,
+          "netIncome": 19622797970,
+          "netIncomeParent": 23304613778,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "PL": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_PL_20261201030749.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-03-31",
+          "sourceFiles": [
+            "2026_1Q_PL_20261201030749.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-03-31",
+            "sourceFiles": [
+              "2026_1Q_PL_20261201030749.zip"
+            ]
+          },
+          "gpm": 92.72840980660938,
+          "opm": 17.781079112410183,
+          "npm": 13.591335994165885,
+          "parentNpm": 16.141471596217304,
+          "revenueYoy": null,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 2,
+          "frequency": "quarterly",
+          "period": "2025Q2",
+          "periodEnd": "2025-06-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 176276907902,
+          "grossProfit": 166372513059,
+          "operatingProfit": 61882853308,
+          "netIncome": 29524369733,
+          "netIncomeParent": 32916482084,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "PL": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_PL_20261128035856.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-06-30",
+          "sourceFiles": [
+            "2026_2Q_PL_20261128035856.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-06-30",
+            "sourceFiles": [
+              "2026_2Q_PL_20261128035856.zip"
+            ]
+          },
+          "gpm": 94.38134298991318,
+          "opm": 35.10547923974442,
+          "npm": 16.748858420760296,
+          "parentNpm": 18.673167390875555,
+          "revenueYoy": null,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 3,
+          "frequency": "quarterly",
+          "period": "2025Q3",
+          "periodEnd": "2025-09-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 191726834800,
+          "grossProfit": 184179741224,
+          "operatingProfit": 70105599407,
+          "netIncome": 71366754799,
+          "netIncomeParent": 74136472031,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "PL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2026_3Q_PL_20261201033448.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2026_3Q_PL_20261201033448.zip"
+            ]
+          },
+          "gpm": 96.06362167097122,
+          "opm": 36.56535585127179,
+          "npm": 37.22314347568836,
+          "parentNpm": 38.66775984088796,
+          "revenueYoy": null,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 4,
+          "frequency": "quarterly",
+          "period": "2025Q4",
+          "periodEnd": "2025-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 194359961548,
+          "grossProfit": 179408547186,
+          "operatingProfit": 46278184229,
+          "netIncome": 132739925117,
+          "netIncomeParent": 136592929910,
+          "cash": 307770519305,
+          "liabilities": 372039049706,
+          "equity": 826269525829,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": false
+            },
+            "nineMonthsPL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": true
+            },
+            "Q1PL": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_PL_20261201030749.zip"
+              ],
+              "comparative": true
+            },
+            "Q2PL": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_PL_20261128035856.zip"
+              ],
+              "comparative": true
+            },
+            "Q3PL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_1Q_PL_20261201030749.zip",
+            "2026_2Q_PL_20261128035856.zip",
+            "2026_3Q_BS_20261201033109.zip",
+            "2026_3Q_PL_20261201033448.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_1Q_PL_20261201030749.zip",
+              "2026_2Q_PL_20261128035856.zip",
+              "2026_3Q_BS_20261201033109.zip",
+              "2026_3Q_PL_20261201033448.zip"
+            ],
+            "derivation": "annual_minus_nine_months"
+          },
+          "derived": true,
+          "derivation": "annual_minus_nine_months",
+          "derivationValidation": {
+            "kind": "quarter_sum_vs_nine_months",
+            "absoluteToleranceKRW": 1
+          },
+          "suppressedDerivedMetrics": {},
+          "gpm": 92.30735885986088,
+          "opm": 23.810554324261343,
+          "npm": 68.29592065144445,
+          "parentNpm": 70.27832729647172,
+          "revenueYoy": null,
+          "debtRatio": 45.026354969673065
+        },
+        {
+          "year": 2025,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2025",
+          "periodEnd": "2025-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 706740960308,
+          "grossProfit": 663839535134,
+          "operatingProfit": 203938471064,
+          "netIncome": 253253847619,
+          "netIncomeParent": 266950497803,
+          "cash": 307770519305,
+          "liabilities": 372039049706,
+          "equity": 826269525829,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_3Q_BS_20261201033109.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_3Q_BS_20261201033109.zip"
+            ]
+          },
+          "gpm": 93.9296817952502,
+          "opm": 28.856183880317754,
+          "npm": 35.834041302577276,
+          "parentNpm": 37.77204277033301,
+          "revenueYoy": 29.0624100222036,
+          "debtRatio": 45.026354969673065
+        },
+        {
+          "year": 2026,
+          "quarter": 1,
+          "frequency": "quarterly",
+          "period": "2026Q1",
+          "periodEnd": "2026-03-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 227886034403,
+          "grossProfit": 213554129970,
+          "operatingProfit": 89768206582,
+          "netIncome": 102734478665,
+          "netIncomeParent": 105162009057,
+          "cash": 308991271818,
+          "liabilities": 388369004128,
+          "equity": 932052290320,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_BS_20261201030357.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_PL_20261201030749.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-03-31",
+          "sourceFiles": [
+            "2026_1Q_BS_20261201030357.zip",
+            "2026_1Q_PL_20261201030749.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-03-31",
+            "sourceFiles": [
+              "2026_1Q_BS_20261201030357.zip",
+              "2026_1Q_PL_20261201030749.zip"
+            ]
+          },
+          "gpm": 93.710933418739,
+          "opm": 39.39171034204378,
+          "npm": 45.08151582616137,
+          "parentNpm": 46.14675459709329,
+          "revenueYoy": 57.84067423434922,
+          "debtRatio": 41.668156192681195
+        },
+        {
+          "year": 2026,
+          "quarter": 2,
+          "frequency": "quarterly",
+          "period": "2026Q2",
+          "periodEnd": "2026-06-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 247367133314,
+          "grossProfit": 232352103038,
+          "operatingProfit": 97064127685,
+          "netIncome": 85064928577,
+          "netIncomeParent": 85064928577,
+          "cash": 379968375650,
+          "liabilities": 397003869863,
+          "equity": 1021760902129,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_BS_20261128035534.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_PL_20261128035856.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-06-30",
+          "sourceFiles": [
+            "2026_2Q_BS_20261128035534.zip",
+            "2026_2Q_PL_20261128035856.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-06-30",
+            "sourceFiles": [
+              "2026_2Q_BS_20261128035534.zip",
+              "2026_2Q_PL_20261128035856.zip"
+            ]
+          },
+          "gpm": 93.93006254515616,
+          "opm": 39.2388941831613,
+          "npm": 34.38812886634429,
+          "parentNpm": 34.38812886634429,
+          "revenueYoy": 40.32872272273016,
+          "debtRatio": 38.854869963783095
+        },
+        {
+          "year": 2026,
+          "quarter": 3,
+          "frequency": "quarterly",
+          "period": "2026Q3",
+          "periodEnd": "2026-09-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 258417543407,
+          "grossProfit": 249430526769,
+          "operatingProfit": 116282873449,
+          "netIncome": 54340826310,
+          "netIncomeParent": 54340826310,
+          "cash": 441295870563,
+          "liabilities": 349746282164,
+          "equity": 1045420026221,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2026_3Q_BS_20261201033109.zip",
+            "2026_3Q_PL_20261201033448.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2026_3Q_BS_20261201033109.zip",
+              "2026_3Q_PL_20261201033448.zip"
+            ]
+          },
+          "gpm": 96.52228849500139,
+          "opm": 44.99805698789494,
+          "npm": 21.028303881217074,
+          "parentNpm": 21.028303881217074,
+          "revenueYoy": 34.78423282612915,
+          "debtRatio": 33.45509684067064
+        }
+      ],
+      "sources": [
+        {
+          "label": "금융감독원 DART 재무정보 일괄다운로드",
+          "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do"
+        },
+        {
+          "label": "2022 연결 재무제표 · 주총 공시",
+          "url": "https://kind.krx.co.kr/external/2023/03/09/000393/20230309001201/00660.htm"
+        },
+        {
+          "label": "2025 사업보고서 · 연결 재무제표",
+          "url": "https://kind.krx.co.kr/external/2026/03/18/000999/20260318004792/11011.htm"
+        },
+        {
+          "label": "SK바이오팜 2026년 3분기 IR · 4쪽",
+          "url": "https://www.skbp.com/kor/invest/presentationView.do?boardSeq=122"
+        },
+        {
+          "label": "하나증권 · 2026-11-06 보고서",
+          "url": "https://file.hanaw.com/download/research/FileServer/WEB/industry/enterprise/2026/11/05/261106_Skbio_3Q26re.pdf"
+        }
+      ],
+      "quote": {
+        "price": 90600,
+        "marketCap": 7095200000000,
+        "asOf": "2026-11-05",
+        "source": {
+          "label": "하나증권 · 2026-11-06 보고서",
+          "url": "https://file.hanaw.com/download/research/FileServer/WEB/industry/enterprise/2026/11/05/261106_Skbio_3Q26re.pdf"
+        },
+        "status": "historical_snapshot"
+      },
+      "forecasts": {
+        "provider": "HANA",
+        "label": "하나증권 자체 추정",
+        "sourceKind": "broker_estimate",
+        "status": "ok",
+        "asOf": "2026-11-06",
+        "dateKind": "report_date",
+        "source": {
+          "label": "하나증권 · 2026-11-06 보고서",
+          "url": "https://file.hanaw.com/download/research/FileServer/WEB/industry/enterprise/2026/11/05/261106_Skbio_3Q26re.pdf"
+        },
+        "rows": [
+          {
+            "year": 2024,
+            "status": "actual",
+            "basis": "CFS",
+            "currency": "KRW",
+            "revenue": 547600000000,
+            "grossProfit": 504500000000,
+            "operatingProfit": 96300000000,
+            "netIncome": 227000000000,
+            "netIncomeParent": 240700000000,
+            "eps": 3074,
+            "bps": 6975
+          },
+          {
+            "year": 2025,
+            "status": "actual",
+            "basis": "CFS",
+            "currency": "KRW",
+            "revenue": 706700000000,
+            "grossProfit": 663800000000,
+            "operatingProfit": 203900000000,
+            "netIncome": 253300000000,
+            "netIncomeParent": 267000000000,
+            "eps": 3409,
+            "bps": 10382
+          },
+          {
+            "year": 2026,
+            "status": "estimate",
+            "basis": "CFS",
+            "currency": "KRW",
+            "revenue": 960300000000,
+            "grossProfit": 909800000000,
+            "operatingProfit": 359500000000,
+            "netIncome": 292300000000,
+            "netIncomeParent": 294800000000,
+            "eps": 3764,
+            "bps": 14382
+          },
+          {
+            "year": 2027,
+            "status": "estimate",
+            "basis": "CFS",
+            "currency": "KRW",
+            "revenue": 1177100000000,
+            "grossProfit": 1119600000000,
+            "operatingProfit": 455700000000,
+            "netIncome": 383500000000,
+            "netIncomeParent": 383500000000,
+            "eps": 4896,
+            "bps": 19278
+          },
+          {
+            "year": 2028,
+            "status": "estimate",
+            "basis": "CFS",
+            "currency": "KRW",
+            "revenue": 1458900000000,
+            "grossProfit": 1392700000000,
+            "operatingProfit": 575200000000,
+            "netIncome": 499200000000,
+            "netIncomeParent": 499200000000,
+            "eps": 6374,
+            "bps": 25652
+          }
+        ],
+        "forward12m": null
+      },
+      "consensus": {
+        "status": "ok",
+        "label": "시장 컨센서스 · 하나증권 보고서 수록",
+        "asOf": "2026-11-06",
+        "dateKind": "report_date",
+        "source": {
+          "label": "하나증권 · 2026-11-06 보고서",
+          "url": "https://file.hanaw.com/download/research/FileServer/WEB/industry/enterprise/2026/11/05/261106_Skbio_3Q26re.pdf"
+        },
+        "netIncomeLabel": "순이익 (원문 표기)",
+        "rows": [
+          {
+            "year": 2026,
+            "revenue": 979000000000,
+            "operatingProfit": 354600000000,
+            "netIncome": 320000000000,
+            "eps": 4109,
+            "bps": 14558
+          },
+          {
+            "year": 2027,
+            "revenue": 1178900000000,
+            "operatingProfit": 468300000000,
+            "netIncome": 398400000000,
+            "eps": 5221,
+            "bps": 19554
+          }
+        ]
+      },
+      "issues": [
+        "공개자료 고정본 · 자동 갱신되지 않습니다. 시세는 2026-11-05, 추정·컨센서스는 2026-11-06 보고서 기준입니다. 과거 12M 선행 PER/PBR은 아직 없습니다.",
+        "4분기 손익은 연간 실적에서 9개월 누적 실적을 차감했습니다. 재작성 비교 수치가 있으면 보고서 기준일을 함께 확인하세요."
+      ],
+      "basis": "CFS",
+      "profile": {
+        "headline": "뇌전증 신약 엑스코프리를 미국에서 직접 판매하는 제약사",
+        "summary": "세노바메이트를 개발하고 미국에서는 엑스코프리라는 제품명으로 직접 판매합니다. 상업화 수익을 추가 제품 도입과 후속 신약 연구개발에 재투자합니다.",
+        "details": [
+          "미국에서는 현지법인 SK Life Science의 직접판매망을 통해 엑스코프리 사업을 운영합니다. 신약 개발에 더해 미국에서 직접 상업화를 진행하는 구조이며, 회사는 이 판매망을 활용할 추가 제품 도입도 추진하고 있습니다.",
+          "매출은 엑스코프리 미국 판매와 기타매출로 나뉩니다. 기타매출에는 완제·원료의약품 공급뿐 아니라 로열티, 임상 진행매출, 마일스톤 등이 포함되므로, 제품 판매와 계약에 따른 수익을 구분해서 보면 매출의 성격을 이해하기 쉽습니다."
+        ],
+        "businessModel": "미국 엑스코프리 판매, 완제·원료의약품 공급과 로열티·마일스톤 등을 포함한 용역수익으로 매출이 구성됩니다.",
+        "businesses": [
+          {
+            "name": "XCOPRI 미국 판매",
+            "description": "미국 직접판매망을 통한 세노바메이트 매출"
+          },
+          {
+            "name": "의약품 공급",
+            "description": "완제의약품·원료의약품(DP/API) 매출"
+          },
+          {
+            "name": "용역수익",
+            "description": "로열티, 임상 진행매출 및 마일스톤 등"
+          }
+        ],
+        "checkedAt": "2026-12-01",
+        "sources": [
+          {
+            "label": "SK바이오팜 공식 2026년 3분기 실적 발표",
+            "url": "https://www.skbp.com/kor/news/view.do?boardCode=BDCD0002&boardSeq=812&currentPage=1"
+          }
+        ]
+      },
+      "revenueMix": {
+        "status": "verified",
+        "year": 2026,
+        "quarter": 3,
+        "period": "2026Q3",
+        "periodType": "quarter",
+        "basis": "CFS",
+        "currency": "KRW",
+        "dimension": "매출 유형",
+        "measure": "externalRevenue",
+        "totalRevenue": 258400000000,
+        "segments": [
+          {
+            "name": "XCOPRI 미국",
+            "revenue": 223600000000
+          },
+          {
+            "name": "용역수익",
+            "revenue": 28900000000
+          },
+          {
+            "name": "DP/API 공급",
+            "revenue": 5900000000
+          }
+        ],
+        "sourceLabel": "SK바이오팜 2026년 3분기 실적 발표",
+        "sourceUrl": "https://www.skbp.com/kor/news/view.do?boardCode=BDCD0002&boardSeq=812&currentPage=1",
+        "checkedAt": "2026-12-01",
+        "note": "공식 발표의 억원 단위 수치로 계산. 2026-12-01 확인한 공개자료이며 자동 갱신 전입니다."
+      },
+      "valuation": {
+        "per": null,
+        "pbr": null,
+        "status": "unavailable",
+        "reason": "검증된 12개월 선행 EPS·BPS가 없습니다. 연간 추정 PER로 대체하지 않습니다."
+      },
+      "valuationHistory": [],
+      "forecastGrowth": [
+        {
+          "year": 2027,
+          "revenue": 1177100000000,
+          "operatingProfit": 455700000000,
+          "netIncome": 383500000000,
+          "revenueGrowth": {
+            "value": 22.57627824638133,
+            "status": "ok"
+          },
+          "operatingGrowth": {
+            "value": 26.759388038942976,
+            "status": "ok"
+          },
+          "netGrowth": {
+            "value": 31.200821074238803,
+            "status": "ok"
+          }
+        },
+        {
+          "year": 2028,
+          "revenue": 1458900000000,
+          "operatingProfit": 575200000000,
+          "netIncome": 499200000000,
+          "revenueGrowth": {
+            "value": 23.940191997281456,
+            "status": "ok"
+          },
+          "operatingGrowth": {
+            "value": 26.223392582839587,
+            "status": "ok"
+          },
+          "netGrowth": {
+            "value": 30.16949152542372,
+            "status": "ok"
+          }
+        }
+      ]
+    },
+    "900070": {
+      "basis": "CFS",
+      "financials": [],
+      "issues": [
+        "KRW 이외 통화의 재무자료는 원화로 환산하거나 표시하지 않았습니다.",
+        "공시 일괄 자료에서 지원되는 원화 재무제표를 확보하지 못했습니다. 신규 상장·외화 보고 기업 등은 개별 공시 확인이 필요합니다."
+      ],
+      "sourceKind": "market_public_snapshot",
+      "checkedAt": "2026-12-02",
+      "sources": [
+        {
+          "label": "금융감독원 DART 재무정보 일괄다운로드",
+          "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do"
+        }
+      ],
+      "company": {
+        "ticker": "900070",
+        "name": "글로벌에스엠",
+        "market": "KOSDAQ",
+        "sector": "기타 금융업",
+        "products": "자회사 제품 : IT기기용 정밀 화스너부품(스크류, 샤프트, 스프링)",
+        "listedAt": "2009-12-23",
+        "fiscalMonth": 12,
+        "homepage": "http://www.globalsmtech.com",
+        "region": "케이맨 제도",
+        "basis": "CFS",
+        "corpCode": null
+      },
+      "mode": "live",
+      "capturedAt": null,
+      "quote": null,
+      "forecasts": {
+        "provider": null,
+        "label": "추정 자료 미확보",
+        "sourceKind": "broker_estimate",
+        "status": "not_connected",
+        "rows": []
+      },
+      "consensus": null,
+      "profile": {
+        "headline": "자회사 제품 : IT기기용 정밀 화스너부품(스크류, 샤프트, 스프링)",
+        "summary": "글로벌에스엠은(는) KOSDAQ 상장기업입니다. 거래소 분류 업종은 기타 금융업입니다.",
+        "details": [
+          "거래소에 등록된 주요 제품·사업: 자회사 제품 : IT기기용 정밀 화스너부품(스크류, 샤프트, 스프링)",
+          "상장일 2009-12-23 · 소재 지역 케이맨 제도 · 12월 결산"
+        ],
+        "businessModel": "주요 제품·사업: 자회사 제품 : IT기기용 정밀 화스너부품(스크류, 샤프트, 스프링)",
+        "businesses": [
+          {
+            "name": "주요 제품·사업",
+            "description": "자회사 제품 : IT기기용 정밀 화스너부품(스크류, 샤프트, 스프링)"
+          }
+        ],
+        "checkedAt": "2026-12-02",
+        "sourceKind": "listing_metadata",
+        "sources": [
+          {
+            "label": "KRX KIND 상장법인목록",
+            "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage",
+            "sha256": "2936c6a47a98ba331eda3b1685966ea689becc40af7326cbd53fd8cd4677f910",
+            "rowCount": 2770,
+            "expectedRowCount": 2770
+          },
+          {
+            "label": "회사 홈페이지",
+            "url": "http://www.globalsmtech.com"
+          }
+        ]
+      },
+      "revenueMix": null,
+      "valuation": {
+        "per": null,
+        "pbr": null,
+        "status": "unavailable",
+        "reason": "검증된 12개월 선행 EPS·BPS가 없습니다. 연간 추정 PER로 대체하지 않습니다."
+      },
+      "valuationHistory": [],
+      "forecastGrowth": [
+        {
+          "year": 2027,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        },
+        {
+          "year": 2028,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        }
+      ]
+    },
+    "005930": {
+      "basis": "CFS",
+      "financials": [
+        {
+          "year": 2021,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2021",
+          "periodEnd": "2021-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 279604799000000,
+          "grossProfit": 113193457000000,
+          "operatingProfit": 51633856000000,
+          "netIncome": 39907450000000,
+          "netIncomeParent": 39243791000000,
+          "cash": 39031415000000,
+          "liabilities": 121721227000000,
+          "equity": 304899931000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_BS_20261202032307.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_PL_20261202032619.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2023-12-31",
+          "sourceFiles": [
+            "2023_4Q_BS_20261202032307.zip",
+            "2023_4Q_PL_20261202032619.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2023-12-31",
+            "sourceFiles": [
+              "2023_4Q_BS_20261202032307.zip",
+              "2023_4Q_PL_20261202032619.zip"
+            ]
+          },
+          "gpm": 40.48337417842388,
+          "opm": 18.466727389754137,
+          "npm": 14.272805811176367,
+          "parentNpm": 14.035449727742332,
+          "revenueYoy": null,
+          "debtRatio": 39.921697128885214
+        },
+        {
+          "year": 2022,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2022",
+          "periodEnd": "2022-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 302231360000000,
+          "grossProfit": 112189590000000,
+          "operatingProfit": 43376630000000,
+          "netIncome": 55654077000000,
+          "netIncomeParent": 54730018000000,
+          "cash": 49680710000000,
+          "liabilities": 93674903000000,
+          "equity": 354749604000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_BS_20261202032307.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_PL_20261202032619.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2023-12-31",
+          "sourceFiles": [
+            "2023_4Q_BS_20261202032307.zip",
+            "2023_4Q_PL_20261202032619.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2023-12-31",
+            "sourceFiles": [
+              "2023_4Q_BS_20261202032307.zip",
+              "2023_4Q_PL_20261202032619.zip"
+            ]
+          },
+          "gpm": 37.12043316749129,
+          "opm": 14.352127456263968,
+          "npm": 18.41439518387503,
+          "parentNpm": 18.10864961200585,
+          "revenueYoy": 8.092336426600454,
+          "debtRatio": 26.405921794911997
+        },
+        {
+          "year": 2023,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2023",
+          "periodEnd": "2023-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 258935494000000,
+          "grossProfit": 78546914000000,
+          "operatingProfit": 6566976000000,
+          "netIncome": 15487100000000,
+          "netIncomeParent": 14473401000000,
+          "cash": 69080893000000,
+          "liabilities": 92228115000000,
+          "equity": 363677865000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_BS_20261128030408.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2025-12-31",
+          "sourceFiles": [
+            "2025_4Q_BS_20261128030408.zip",
+            "2025_4Q_PL_20261128030804.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2025-12-31",
+            "sourceFiles": [
+              "2025_4Q_BS_20261128030408.zip",
+              "2025_4Q_PL_20261128030804.zip"
+            ]
+          },
+          "gpm": 30.33454888189257,
+          "opm": 2.536143615753196,
+          "npm": 5.981064921134373,
+          "parentNpm": 5.589577842889319,
+          "revenueYoy": -14.325404881875926,
+          "debtRatio": 25.35983733846436
+        },
+        {
+          "year": 2024,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2024",
+          "periodEnd": "2024-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 300870903000000,
+          "grossProfit": 114308635000000,
+          "operatingProfit": 32725961000000,
+          "netIncome": 34451351000000,
+          "netIncomeParent": 33621363000000,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_3Q_BS_20261201033109.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_3Q_BS_20261201033109.zip"
+            ]
+          },
+          "gpm": 37.99258547776552,
+          "opm": 10.877077402197314,
+          "npm": 11.450542626915306,
+          "parentNpm": 11.174680789920053,
+          "revenueYoy": 16.195311176612968,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 1,
+          "frequency": "quarterly",
+          "period": "2025Q1",
+          "periodEnd": "2025-03-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 79140503000000,
+          "grossProfit": 28130572000000,
+          "operatingProfit": 6685272000000,
+          "netIncome": 8222878000000,
+          "netIncomeParent": 8028407000000,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "PL": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_PL_20261201030749.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-03-31",
+          "sourceFiles": [
+            "2026_1Q_PL_20261201030749.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-03-31",
+            "sourceFiles": [
+              "2026_1Q_PL_20261201030749.zip"
+            ]
+          },
+          "gpm": 35.54510134968437,
+          "opm": 8.447345855256948,
+          "npm": 10.390227112910818,
+          "parentNpm": 10.144498323443813,
+          "revenueYoy": null,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 2,
+          "frequency": "quarterly",
+          "period": "2025Q2",
+          "periodEnd": "2025-06-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 74566317000000,
+          "grossProfit": 25496751000000,
+          "operatingProfit": 4676057000000,
+          "netIncome": 5116435000000,
+          "netIncomeParent": 4934034000000,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "PL": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_PL_20261128035856.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-06-30",
+          "sourceFiles": [
+            "2026_2Q_PL_20261128035856.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-06-30",
+            "sourceFiles": [
+              "2026_2Q_PL_20261128035856.zip"
+            ]
+          },
+          "gpm": 34.19338922157038,
+          "opm": 6.271004373194401,
+          "npm": 6.861590066195706,
+          "parentNpm": 6.616974256620452,
+          "revenueYoy": null,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 3,
+          "frequency": "quarterly",
+          "period": "2025Q3",
+          "periodEnd": "2025-09-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 86061747000000,
+          "grossProfit": 33492127000000,
+          "operatingProfit": 12166062000000,
+          "netIncome": 12225747000000,
+          "netIncomeParent": 12006461000000,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "PL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2026_3Q_PL_20261201033448.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2026_3Q_PL_20261201033448.zip"
+            ]
+          },
+          "gpm": 38.91639220384406,
+          "opm": 14.136433925748685,
+          "npm": 14.205785295062626,
+          "parentNpm": 13.950984518127433,
+          "revenueYoy": null,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 4,
+          "frequency": "quarterly",
+          "period": "2025Q4",
+          "periodEnd": "2025-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 93837371000000,
+          "grossProfit": 44250975000000,
+          "operatingProfit": 20073660000000,
+          "netIncome": 19641745000000,
+          "netIncomeParent": 19292054000000,
+          "cash": 57856378000000,
+          "liabilities": 130621773000000,
+          "equity": 436320337000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": false
+            },
+            "nineMonthsPL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": true
+            },
+            "Q1PL": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_PL_20261201030749.zip"
+              ],
+              "comparative": true
+            },
+            "Q2PL": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_PL_20261128035856.zip"
+              ],
+              "comparative": true
+            },
+            "Q3PL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_1Q_PL_20261201030749.zip",
+            "2026_2Q_PL_20261128035856.zip",
+            "2026_3Q_BS_20261201033109.zip",
+            "2026_3Q_PL_20261201033448.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_1Q_PL_20261201030749.zip",
+              "2026_2Q_PL_20261128035856.zip",
+              "2026_3Q_BS_20261201033109.zip",
+              "2026_3Q_PL_20261201033448.zip"
+            ],
+            "derivation": "annual_minus_nine_months"
+          },
+          "derived": true,
+          "derivation": "annual_minus_nine_months",
+          "derivationValidation": {
+            "kind": "quarter_sum_vs_nine_months",
+            "absoluteToleranceKRW": 1
+          },
+          "suppressedDerivedMetrics": {},
+          "gpm": 47.15709160266223,
+          "opm": 21.391967598921756,
+          "npm": 20.931687227256184,
+          "parentNpm": 20.55903079381881,
+          "revenueYoy": null,
+          "debtRatio": 29.93712690499687
+        },
+        {
+          "year": 2025,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2025",
+          "periodEnd": "2025-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 333605938000000,
+          "grossProfit": 131370425000000,
+          "operatingProfit": 43601051000000,
+          "netIncome": 45206805000000,
+          "netIncomeParent": 44260956000000,
+          "cash": 57856378000000,
+          "liabilities": 130621773000000,
+          "equity": 436320337000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_3Q_BS_20261201033109.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_3Q_BS_20261201033109.zip"
+            ]
+          },
+          "gpm": 39.37892286557561,
+          "opm": 13.069626776247608,
+          "npm": 13.5509593357418,
+          "parentNpm": 13.267436504682358,
+          "revenueYoy": 10.880093313642902,
+          "debtRatio": 29.93712690499687
+        },
+        {
+          "year": 2026,
+          "quarter": 1,
+          "frequency": "quarterly",
+          "period": "2026Q1",
+          "periodEnd": "2026-03-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 133873444000000,
+          "grossProfit": 81913173000000,
+          "operatingProfit": 57232797000000,
+          "netIncome": 47225272000000,
+          "netIncomeParent": 47101190000000,
+          "cash": 73306751000000,
+          "liabilities": 146703628000000,
+          "equity": 486635976000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_BS_20261201030357.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_PL_20261201030749.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-03-31",
+          "sourceFiles": [
+            "2026_1Q_BS_20261201030357.zip",
+            "2026_1Q_PL_20261201030749.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-03-31",
+            "sourceFiles": [
+              "2026_1Q_BS_20261201030357.zip",
+              "2026_1Q_PL_20261201030749.zip"
+            ]
+          },
+          "gpm": 61.18702152758541,
+          "opm": 42.751419019294076,
+          "npm": 35.27605669127329,
+          "parentNpm": 35.1833706466833,
+          "revenueYoy": 69.15920284206432,
+          "debtRatio": 30.146482223911864
+        },
+        {
+          "year": 2026,
+          "quarter": 2,
+          "frequency": "quarterly",
+          "period": "2026Q2",
+          "periodEnd": "2026-06-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 171499470000000,
+          "grossProfit": 119300711000000,
+          "operatingProfit": 89492412000000,
+          "netIncome": 71624461000000,
+          "netIncomeParent": 71269468000000,
+          "cash": 92916382000000,
+          "liabilities": 180170840000000,
+          "equity": 579309676000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_BS_20261128035534.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_PL_20261128035856.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-06-30",
+          "sourceFiles": [
+            "2026_2Q_BS_20261128035534.zip",
+            "2026_2Q_PL_20261128035856.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-06-30",
+            "sourceFiles": [
+              "2026_2Q_BS_20261128035534.zip",
+              "2026_2Q_PL_20261128035856.zip"
+            ]
+          },
+          "gpm": 69.56331177000139,
+          "opm": 52.182325694650835,
+          "npm": 41.76366317633518,
+          "parentNpm": 41.556669533730926,
+          "revenueYoy": 129.99589747740927,
+          "debtRatio": 31.10095471631653
+        },
+        {
+          "year": 2026,
+          "quarter": 3,
+          "frequency": "quarterly",
+          "period": "2026Q3",
+          "periodEnd": "2026-09-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "CFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 195253209000000,
+          "grossProfit": 135263852000000,
+          "operatingProfit": 107440482000000,
+          "netIncome": 75136138000000,
+          "netIncomeParent": 75208134000000,
+          "cash": 90800375000000,
+          "liabilities": 177730304000000,
+          "equity": 614111577000000,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2026_3Q_BS_20261201033109.zip",
+            "2026_3Q_PL_20261201033448.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2026_3Q_BS_20261201033109.zip",
+              "2026_3Q_PL_20261201033448.zip"
+            ]
+          },
+          "gpm": 69.27612237092605,
+          "opm": 55.026231092570676,
+          "npm": 38.481384446798,
+          "parentNpm": 38.51825759237586,
+          "revenueYoy": 126.87572098670041,
+          "debtRatio": 28.94104437311398
+        }
+      ],
+      "issues": [
+        "4분기 손익은 연간 실적에서 9개월 누적 실적을 차감했습니다. 재작성 비교 수치가 있으면 보고서 기준일을 함께 확인하세요."
+      ],
+      "sourceKind": "market_public_snapshot",
+      "checkedAt": "2026-12-02",
+      "sources": [
+        {
+          "label": "금융감독원 DART 재무정보 일괄다운로드",
+          "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do"
+        }
+      ],
+      "company": {
+        "ticker": "005930",
+        "name": "삼성전자",
+        "market": "KOSPI",
+        "corpCode": null,
+        "basis": "CFS",
+        "fiscalMonth": 12,
+        "sector": "통신 및 방송 장비 제조업",
+        "products": "통신 및 방송 장비 제조(무선) 제품, 반도체 제조(메모리) 제품, 전자부품 제조(디스플레이) 제품, 영상 및 음향기기 제조(영상기기) 제품 등",
+        "listedAt": "1975-06-11",
+        "homepage": "http://www.samsung.com/sec",
+        "region": "경기도"
+      },
+      "mode": "live",
+      "capturedAt": null,
+      "quote": null,
+      "forecasts": {
+        "provider": null,
+        "label": "추정 자료 미확보",
+        "sourceKind": "broker_estimate",
+        "status": "not_connected",
+        "rows": []
+      },
+      "consensus": null,
+      "profile": {
+        "headline": "반도체부터 스마트폰·가전까지 만드는 종합 전자기업",
+        "summary": "스마트폰·TV·가전 등 완제품과 메모리·시스템 반도체, 디스플레이를 함께 사업화합니다. 소비자용 제품과 기업 고객용 부품을 모두 판매하는 구조입니다.",
+        "details": [
+          "완제품 사업인 DX는 스마트폰과 네트워크 장비, TV·생활가전 등을 담당합니다. 반도체 사업인 DS는 데이터를 처리·저장하는 메모리, 시스템 반도체를 개발하는 시스템 LSI, 고객이 설계한 반도체를 제조하는 파운드리로 구성됩니다.",
+          "디스플레이 사업은 스마트폰·IT 기기 등에 들어가는 패널을 공급하고, Harman은 차량용 전장과 오디오 제품을 판매합니다. 따라서 같은 회사 안에서도 소비자에게 완제품을 판매하는 사업과 다른 제조사에 부품·제조 서비스를 공급하는 사업을 함께 살펴볼 수 있습니다."
+        ],
+        "businessModel": "완제품 판매, 반도체·디스플레이 부품 공급, 반도체 위탁생산을 통해 매출이 발생합니다.",
+        "businesses": [
+          {
+            "name": "DX",
+            "description": "스마트폰·네트워크 장비, TV·생활가전 등 완제품"
+          },
+          {
+            "name": "DS",
+            "description": "메모리, 시스템 LSI 및 파운드리"
+          },
+          {
+            "name": "SDC·Harman",
+            "description": "디스플레이와 차량용 전장·오디오 제품"
+          }
+        ],
+        "checkedAt": "2026-12-01",
+        "sources": [
+          {
+            "label": "삼성전자 공식 사업 소개",
+            "url": "https://www.samsung.com/global/ir/ir-resources/our-business/"
+          },
+          {
+            "label": "삼성전자 주주서한",
+            "url": "https://www.samsung.com/global/ir/governance-csr/lettertoshareholders/"
+          }
+        ]
+      },
+      "revenueMix": null,
+      "valuation": {
+        "per": null,
+        "pbr": null,
+        "status": "unavailable",
+        "reason": "검증된 12개월 선행 EPS·BPS가 없습니다. 연간 추정 PER로 대체하지 않습니다."
+      },
+      "valuationHistory": [],
+      "forecastGrowth": [
+        {
+          "year": 2027,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        },
+        {
+          "year": 2028,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        }
+      ]
+    },
+    "036620": {
+      "basis": "OFS",
+      "financials": [
+        {
+          "year": 2021,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2021",
+          "periodEnd": "2021-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 48936589545,
+          "grossProfit": 27402404610,
+          "operatingProfit": 1160109341,
+          "netIncome": 281383557,
+          "netIncomeParent": null,
+          "cash": 6357056941,
+          "liabilities": 15517289141,
+          "equity": 29129600425,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_BS_20261202032307.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_PL_20261202032619.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2023-12-31",
+          "sourceFiles": [
+            "2023_4Q_BS_20261202032307.zip",
+            "2023_4Q_PL_20261202032619.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2023-12-31",
+            "sourceFiles": [
+              "2023_4Q_BS_20261202032307.zip",
+              "2023_4Q_PL_20261202032619.zip"
+            ]
+          },
+          "gpm": 55.99573829067496,
+          "opm": 2.370637904656623,
+          "npm": 0.5749962545739966,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 53.26983176769752
+        },
+        {
+          "year": 2022,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2022",
+          "periodEnd": "2022-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 117401158387,
+          "grossProfit": 73993911250,
+          "operatingProfit": 16247551642,
+          "netIncome": 15082983952,
+          "netIncomeParent": null,
+          "cash": 9259869667,
+          "liabilities": 33016078507,
+          "equity": 50896171453,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_BS_20261202032307.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2023-12-31",
+              "sourceFiles": [
+                "2023_4Q_PL_20261202032619.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2023-12-31",
+          "sourceFiles": [
+            "2023_4Q_BS_20261202032307.zip",
+            "2023_4Q_PL_20261202032619.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2023-12-31",
+            "sourceFiles": [
+              "2023_4Q_BS_20261202032307.zip",
+              "2023_4Q_PL_20261202032619.zip"
+            ]
+          },
+          "gpm": 63.02655976024292,
+          "opm": 13.839345254534658,
+          "npm": 12.847389377778201,
+          "parentNpm": null,
+          "revenueYoy": 139.90465923058025,
+          "debtRatio": 64.86947360566924
+        },
+        {
+          "year": 2023,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2023",
+          "periodEnd": "2023-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 177948652720,
+          "grossProfit": 120734537206,
+          "operatingProfit": 32243349866,
+          "netIncome": 24172542710,
+          "netIncomeParent": null,
+          "cash": 27257138562,
+          "liabilities": 36579881076,
+          "equity": 77933864566,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_BS_20261128030408.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2025-12-31",
+          "sourceFiles": [
+            "2025_4Q_BS_20261128030408.zip",
+            "2025_4Q_PL_20261128030804.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2025-12-31",
+            "sourceFiles": [
+              "2025_4Q_BS_20261128030408.zip",
+              "2025_4Q_PL_20261128030804.zip"
+            ]
+          },
+          "gpm": 67.84796364599303,
+          "opm": 18.119468382114988,
+          "npm": 13.58399872126888,
+          "parentNpm": null,
+          "revenueYoy": 51.573166027384374,
+          "debtRatio": 46.93708092073572
+        },
+        {
+          "year": 2024,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2024",
+          "periodEnd": "2024-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 220396656168,
+          "grossProfit": 152620254178,
+          "operatingProfit": 36053423698,
+          "netIncome": 29259595007,
+          "netIncomeParent": null,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_3Q_BS_20261201033109.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_3Q_BS_20261201033109.zip"
+            ]
+          },
+          "gpm": 69.24798988858677,
+          "opm": 16.358425905753236,
+          "npm": 13.275879732356973,
+          "parentNpm": null,
+          "revenueYoy": 23.854074082140663,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 1,
+          "frequency": "quarterly",
+          "period": "2025Q1",
+          "periodEnd": "2025-03-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 46676504959,
+          "grossProfit": 32030520336,
+          "operatingProfit": 6846694395,
+          "netIncome": 5708383029,
+          "netIncomeParent": null,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "PL": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_PL_20261201030749.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-03-31",
+          "sourceFiles": [
+            "2026_1Q_PL_20261201030749.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-03-31",
+            "sourceFiles": [
+              "2026_1Q_PL_20261201030749.zip"
+            ]
+          },
+          "gpm": 68.62236228726887,
+          "opm": 14.668395590059799,
+          "npm": 12.229671081873343,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 2,
+          "frequency": "quarterly",
+          "period": "2025Q2",
+          "periodEnd": "2025-06-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 53624407742,
+          "grossProfit": 38014478542,
+          "operatingProfit": 8742020083,
+          "netIncome": 6853803160,
+          "netIncomeParent": null,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "PL": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_PL_20261128035856.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-06-30",
+          "sourceFiles": [
+            "2026_2Q_PL_20261128035856.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-06-30",
+            "sourceFiles": [
+              "2026_2Q_PL_20261128035856.zip"
+            ]
+          },
+          "gpm": 70.89025341761695,
+          "opm": 16.3023154028292,
+          "npm": 12.78112607411033,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 3,
+          "frequency": "quarterly",
+          "period": "2025Q3",
+          "periodEnd": "2025-09-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 45908563227,
+          "grossProfit": 30304115501,
+          "operatingProfit": 6200546893,
+          "netIncome": 4678941933,
+          "netIncomeParent": null,
+          "cash": null,
+          "liabilities": null,
+          "equity": null,
+          "componentSources": {
+            "PL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2026_3Q_PL_20261201033448.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2026_3Q_PL_20261201033448.zip"
+            ]
+          },
+          "gpm": 66.00972317769548,
+          "opm": 13.5062969893889,
+          "npm": 10.191871851585619,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": null
+        },
+        {
+          "year": 2025,
+          "quarter": 4,
+          "frequency": "quarterly",
+          "period": "2025Q4",
+          "periodEnd": "2025-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 103985614189,
+          "grossProfit": 72678183217,
+          "operatingProfit": 22841792693,
+          "netIncome": 18176132010,
+          "netIncomeParent": null,
+          "cash": 32602954268,
+          "liabilities": 50866045100,
+          "equity": 133957581675,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": false
+            },
+            "nineMonthsPL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": true
+            },
+            "Q1PL": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_PL_20261201030749.zip"
+              ],
+              "comparative": true
+            },
+            "Q2PL": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_PL_20261128035856.zip"
+              ],
+              "comparative": true
+            },
+            "Q3PL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": true
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_1Q_PL_20261201030749.zip",
+            "2026_2Q_PL_20261128035856.zip",
+            "2026_3Q_BS_20261201033109.zip",
+            "2026_3Q_PL_20261201033448.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_1Q_PL_20261201030749.zip",
+              "2026_2Q_PL_20261128035856.zip",
+              "2026_3Q_BS_20261201033109.zip",
+              "2026_3Q_PL_20261201033448.zip"
+            ],
+            "derivation": "annual_minus_nine_months"
+          },
+          "derived": true,
+          "derivation": "annual_minus_nine_months",
+          "derivationValidation": {
+            "kind": "quarter_sum_vs_nine_months",
+            "absoluteToleranceKRW": 1
+          },
+          "suppressedDerivedMetrics": {},
+          "gpm": 69.89253637037052,
+          "opm": 21.966300695674782,
+          "npm": 17.479467858855752,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 37.97175528549642
+        },
+        {
+          "year": 2025,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2025",
+          "periodEnd": "2025-12-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 250195090117,
+          "grossProfit": 173027297596,
+          "operatingProfit": 44631054064,
+          "netIncome": 35417260132,
+          "netIncomeParent": null,
+          "cash": 32602954268,
+          "liabilities": 50866045100,
+          "equity": 133957581675,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": true
+            },
+            "PL": {
+              "reportEnd": "2025-12-31",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2025_4Q_PL_20261128030804.zip",
+            "2026_3Q_BS_20261201033109.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2025_4Q_PL_20261128030804.zip",
+              "2026_3Q_BS_20261201033109.zip"
+            ]
+          },
+          "gpm": 69.15695168721591,
+          "opm": 17.838501164482864,
+          "npm": 14.155857381308982,
+          "parentNpm": null,
+          "revenueYoy": 13.520365720197592,
+          "debtRatio": 37.97175528549642
+        },
+        {
+          "year": 2026,
+          "quarter": 1,
+          "frequency": "quarterly",
+          "period": "2026Q1",
+          "periodEnd": "2026-03-31",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 58501624703,
+          "grossProfit": 39002150345,
+          "operatingProfit": 9471765229,
+          "netIncome": 8504010396,
+          "netIncomeParent": null,
+          "cash": 29732528255,
+          "liabilities": 48856124166,
+          "equity": 140743417348,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_BS_20261201030357.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_1Q_PL_20261201030749.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-03-31",
+          "sourceFiles": [
+            "2026_1Q_BS_20261201030357.zip",
+            "2026_1Q_PL_20261201030749.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-03-31",
+            "sourceFiles": [
+              "2026_1Q_BS_20261201030357.zip",
+              "2026_1Q_PL_20261201030749.zip"
+            ]
+          },
+          "gpm": 66.6684909060311,
+          "opm": 16.190602016757804,
+          "npm": 14.536366193542499,
+          "parentNpm": null,
+          "revenueYoy": 25.33420133831148,
+          "debtRatio": 34.712901737492345
+        },
+        {
+          "year": 2026,
+          "quarter": 2,
+          "frequency": "quarterly",
+          "period": "2026Q2",
+          "periodEnd": "2026-06-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 58549423705,
+          "grossProfit": 41041560535,
+          "operatingProfit": 9099136652,
+          "netIncome": 7229233976,
+          "netIncomeParent": null,
+          "cash": 22285249442,
+          "liabilities": 36682438009,
+          "equity": 128821296427,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_BS_20261128035534.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2026-06-30",
+              "sourceFiles": [
+                "2026_2Q_PL_20261128035856.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-06-30",
+          "sourceFiles": [
+            "2026_2Q_BS_20261128035534.zip",
+            "2026_2Q_PL_20261128035856.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-06-30",
+            "sourceFiles": [
+              "2026_2Q_BS_20261128035534.zip",
+              "2026_2Q_PL_20261128035856.zip"
+            ]
+          },
+          "gpm": 70.0972920618092,
+          "opm": 15.540949980730472,
+          "npm": 12.347233360356096,
+          "parentNpm": null,
+          "revenueYoy": 9.184280387198761,
+          "debtRatio": 28.475445463155292
+        },
+        {
+          "year": 2026,
+          "quarter": 3,
+          "frequency": "quarterly",
+          "period": "2026Q3",
+          "periodEnd": "2026-09-30",
+          "fiscalMonth": 12,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 54626144067,
+          "grossProfit": 33069855093,
+          "operatingProfit": 7377096648,
+          "netIncome": 4431713995,
+          "netIncomeParent": null,
+          "cash": 10475761443,
+          "liabilities": 65190944366,
+          "equity": 131943884553,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2026-09-30",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-09-30",
+          "sourceFiles": [
+            "2026_3Q_BS_20261201033109.zip",
+            "2026_3Q_PL_20261201033448.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-09-30",
+            "sourceFiles": [
+              "2026_3Q_BS_20261201033109.zip",
+              "2026_3Q_PL_20261201033448.zip"
+            ]
+          },
+          "gpm": 60.538512570902306,
+          "opm": 13.504699579292751,
+          "npm": 8.112807650425442,
+          "parentNpm": null,
+          "revenueYoy": 18.98900820941607,
+          "debtRatio": 49.40808328241519
+        }
+      ],
+      "issues": [
+        "4분기 손익은 연간 실적에서 9개월 누적 실적을 차감했습니다. 재작성 비교 수치가 있으면 보고서 기준일을 함께 확인하세요."
+      ],
+      "sourceKind": "market_public_snapshot",
+      "checkedAt": "2026-12-02",
+      "sources": [
+        {
+          "label": "금융감독원 DART 재무정보 일괄다운로드",
+          "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do"
+        }
+      ],
+      "company": {
+        "ticker": "036620",
+        "name": "감성코퍼레이션",
+        "market": "KOSDAQ",
+        "corpCode": null,
+        "basis": "OFS",
+        "fiscalMonth": 12,
+        "sector": "기타 전문 도매업",
+        "products": "의류, 의류디자인, 휴대폰 주변기기",
+        "listedAt": "2000-01-11",
+        "homepage": "http://www.gamsungcorp.co.kr",
+        "region": "서울특별시"
+      },
+      "mode": "live",
+      "capturedAt": null,
+      "quote": null,
+      "forecasts": {
+        "provider": null,
+        "label": "추정 자료 미확보",
+        "sourceKind": "broker_estimate",
+        "status": "not_connected",
+        "rows": []
+      },
+      "consensus": null,
+      "profile": {
+        "headline": "스노우피크 어패럴과 엑티몬을 전개하는 소비재 기업",
+        "summary": "일상과 아웃도어를 아우르는 스노우피크 어패럴과 모바일 액세서리 브랜드 엑티몬을 운영합니다.",
+        "details": [
+          "스노우피크 어패럴은 일상과 야외 활동에서 착용하는 의류·패션 제품을 전개합니다. 기업을 이해할 때에는 스노우피크라는 브랜드 이름뿐 아니라 감성코퍼레이션이 운영하는 어패럴 사업의 제품 범위를 구분해서 보는 것이 좋습니다.",
+          "엑티몬은 충전기, 보조배터리, 케이블 등 모바일 액세서리를 판매하는 사업입니다. 패션 제품과 모바일 주변기기라는 서로 다른 제품군에서 매출이 발생하므로, 최근 분기의 매출 구성을 통해 각 사업이 회사 전체에서 차지하는 비중을 확인할 수 있습니다."
+        ],
+        "businessModel": "의류·패션 제품과 충전기·보조배터리 등 모바일 액세서리를 판매해 매출이 발생합니다.",
+        "businesses": [
+          {
+            "name": "스노우피크 어패럴",
+            "description": "라이프스타일 아웃도어 의류·패션 제품"
+          },
+          {
+            "name": "엑티몬",
+            "description": "충전기, 보조배터리, 케이블 등 모바일 액세서리"
+          }
+        ],
+        "checkedAt": "2026-12-01",
+        "sources": [
+          {
+            "label": "감성코퍼레이션 공식 브랜드 소개",
+            "url": "https://www.gamsungcorp.co.kr/"
+          }
+        ]
+      },
+      "revenueMix": null,
+      "valuation": {
+        "per": null,
+        "pbr": null,
+        "status": "unavailable",
+        "reason": "검증된 12개월 선행 EPS·BPS가 없습니다. 연간 추정 PER로 대체하지 않습니다."
+      },
+      "valuationHistory": [],
+      "forecastGrowth": [
+        {
+          "year": 2027,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        },
+        {
+          "year": 2028,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        }
+      ]
+    },
+    "001080": {
+      "basis": "OFS",
+      "financials": [
+        {
+          "year": 2023,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2023",
+          "periodEnd": "2023-06-30",
+          "fiscalMonth": 6,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 213296308408,
+          "grossProfit": 12206290477,
+          "operatingProfit": -7441418493,
+          "netIncome": 8988679029,
+          "netIncomeParent": null,
+          "cash": 29278847184,
+          "liabilities": 22325402295,
+          "equity": 257656264538,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2023-06-30",
+              "sourceFiles": [
+                "2023_4Q_BS_20261202032307.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2023-06-30",
+              "sourceFiles": [
+                "2023_4Q_PL_20261202032619.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2023-06-30",
+          "sourceFiles": [
+            "2023_4Q_BS_20261202032307.zip",
+            "2023_4Q_PL_20261202032619.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2023-06-30",
+            "sourceFiles": [
+              "2023_4Q_BS_20261202032307.zip",
+              "2023_4Q_PL_20261202032619.zip"
+            ]
+          },
+          "gpm": 5.722691859088071,
+          "opm": -3.488770409830918,
+          "npm": 4.2141746831389915,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 8.66480088696131
+        },
+        {
+          "year": 2025,
+          "quarter": null,
+          "frequency": "annual",
+          "period": "2025",
+          "periodEnd": "2025-06-30",
+          "fiscalMonth": 6,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 152953052398,
+          "grossProfit": 8437275574,
+          "operatingProfit": -11976544318,
+          "netIncome": -3536289351,
+          "netIncomeParent": null,
+          "cash": 10459347104,
+          "liabilities": 22593210389,
+          "equity": 188570901745,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2025-06-30",
+              "sourceFiles": [
+                "2025_4Q_BS_20261128030408.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2025-06-30",
+              "sourceFiles": [
+                "2025_4Q_PL_20261128030804.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2025-06-30",
+          "sourceFiles": [
+            "2025_4Q_BS_20261128030408.zip",
+            "2025_4Q_PL_20261128030804.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2025-06-30",
+            "sourceFiles": [
+              "2025_4Q_BS_20261128030408.zip",
+              "2025_4Q_PL_20261128030804.zip"
+            ]
+          },
+          "gpm": 5.516251844419108,
+          "opm": -7.830209420623896,
+          "npm": -2.312009662806991,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 11.981281406583221
+        },
+        {
+          "year": 2026,
+          "quarter": 3,
+          "frequency": "quarterly",
+          "period": "2026Q3",
+          "periodEnd": "2026-03-31",
+          "fiscalMonth": 6,
+          "periodBasis": "fiscal_year_end",
+          "status": "actual",
+          "basis": "OFS",
+          "currency": "KRW",
+          "asOf": "2026-12-02",
+          "revenue": 37671951740,
+          "grossProfit": 3859790587,
+          "operatingProfit": 1262268804,
+          "netIncome": 305285516,
+          "netIncomeParent": null,
+          "cash": 11006166638,
+          "liabilities": 96841043427,
+          "equity": 357832234536,
+          "componentSources": {
+            "BS": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_3Q_BS_20261201033109.zip"
+              ],
+              "comparative": false
+            },
+            "PL": {
+              "reportEnd": "2026-03-31",
+              "sourceFiles": [
+                "2026_3Q_PL_20261201033448.zip"
+              ],
+              "comparative": false
+            }
+          },
+          "reportEnd": "2026-03-31",
+          "sourceFiles": [
+            "2026_3Q_BS_20261201033109.zip",
+            "2026_3Q_PL_20261201033448.zip"
+          ],
+          "source": {
+            "label": "금융감독원 DART 재무정보 일괄다운로드",
+            "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do",
+            "reportEnd": "2026-03-31",
+            "sourceFiles": [
+              "2026_3Q_BS_20261201033109.zip",
+              "2026_3Q_PL_20261201033448.zip"
+            ]
+          },
+          "gpm": 10.245794042313136,
+          "opm": 3.3506859764309094,
+          "npm": 0.8103788147399023,
+          "parentNpm": null,
+          "revenueYoy": null,
+          "debtRatio": 27.063253133852932
+        }
+      ],
+      "issues": [
+        "결산월과 보고서 종료일이 일치하지 않는 기간은 제외했습니다.",
+        "비12월 결산: 회계연도 종료 연도와 실제 기간말을 표시하며, 기간을 확인할 수 없는 전기 비교값은 제외했습니다."
+      ],
+      "sourceKind": "market_public_snapshot",
+      "checkedAt": "2026-12-02",
+      "sources": [
+        {
+          "label": "금융감독원 DART 재무정보 일괄다운로드",
+          "url": "https://opendart.fss.or.kr/disclosureinfo/fnltt/dwld/main.do"
+        }
+      ],
+      "company": {
+        "ticker": "001080",
+        "name": "MH머트리얼즈",
+        "market": "KOSPI",
+        "sector": "1차 철강 제조업",
+        "products": "와이어로프,합성섬유로프,특수강선 제조,수출,임대",
+        "listedAt": "1977-06-18",
+        "fiscalMonth": 12,
+        "homepage": "http://www.manhorope.com",
+        "region": "부산광역시",
+        "basis": "OFS",
+        "corpCode": null
+      },
+      "mode": "live",
+      "capturedAt": null,
+      "quote": null,
+      "forecasts": {
+        "provider": null,
+        "label": "추정 자료 미확보",
+        "sourceKind": "broker_estimate",
+        "status": "not_connected",
+        "rows": []
+      },
+      "consensus": null,
+      "profile": {
+        "headline": "와이어로프,합성섬유로프,특수강선 제조,수출,임대",
+        "summary": "MH머트리얼즈은(는) KOSPI 상장기업입니다. 거래소 분류 업종은 1차 철강 제조업입니다.",
+        "details": [
+          "거래소에 등록된 주요 제품·사업: 와이어로프,합성섬유로프,특수강선 제조,수출,임대",
+          "상장일 1977-06-18 · 소재 지역 부산광역시 · 12월 결산"
+        ],
+        "businessModel": "주요 제품·사업: 와이어로프,합성섬유로프,특수강선 제조,수출,임대",
+        "businesses": [
+          {
+            "name": "주요 제품·사업",
+            "description": "와이어로프,합성섬유로프,특수강선 제조,수출,임대"
+          }
+        ],
+        "checkedAt": "2026-12-02",
+        "sourceKind": "listing_metadata",
+        "sources": [
+          {
+            "label": "KRX KIND 상장법인목록",
+            "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage",
+            "sha256": "2936c6a47a98ba331eda3b1685966ea689becc40af7326cbd53fd8cd4677f910",
+            "rowCount": 2770,
+            "expectedRowCount": 2770
+          },
+          {
+            "label": "회사 홈페이지",
+            "url": "http://www.manhorope.com"
+          }
+        ]
+      },
+      "revenueMix": null,
+      "valuation": {
+        "per": null,
+        "pbr": null,
+        "status": "unavailable",
+        "reason": "검증된 12개월 선행 EPS·BPS가 없습니다. 연간 추정 PER로 대체하지 않습니다."
+      },
+      "valuationHistory": [],
+      "forecastGrowth": [
+        {
+          "year": 2027,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        },
+        {
+          "year": 2028,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        }
+      ]
+    },
+    "0175C0": {
+      "company": {
+        "ticker": "0175C0",
+        "name": "유캐스트",
+        "market": "KOSDAQ",
+        "sector": "통신 및 방송 장비 제조업",
+        "products": "LTE 및 5G 통신장비",
+        "listedAt": "2026-11-30",
+        "fiscalMonth": 12,
+        "homepage": "http://www.eu-cast.com",
+        "region": "경기도",
+        "basis": null,
+        "corpCode": null
+      },
+      "mode": "live",
+      "capturedAt": null,
+      "quote": null,
+      "financials": [],
+      "forecasts": {
+        "provider": null,
+        "label": "추정 자료 미확보",
+        "sourceKind": "broker_estimate",
+        "status": "not_connected",
+        "rows": []
+      },
+      "consensus": null,
+      "profile": {
+        "headline": "LTE 및 5G 통신장비",
+        "summary": "유캐스트은(는) KOSDAQ 상장기업입니다. 거래소 분류 업종은 통신 및 방송 장비 제조업입니다.",
+        "details": [
+          "거래소에 등록된 주요 제품·사업: LTE 및 5G 통신장비",
+          "상장일 2026-11-30 · 소재 지역 경기도 · 12월 결산"
+        ],
+        "businessModel": "주요 제품·사업: LTE 및 5G 통신장비",
+        "businesses": [
+          {
+            "name": "주요 제품·사업",
+            "description": "LTE 및 5G 통신장비"
+          }
+        ],
+        "checkedAt": "2026-12-02",
+        "sourceKind": "listing_metadata",
+        "sources": [
+          {
+            "label": "KRX KIND 상장법인목록",
+            "url": "https://kind.krx.co.kr/corpgeneral/corpList.do?method=loadInitPage",
+            "sha256": "2936c6a47a98ba331eda3b1685966ea689becc40af7326cbd53fd8cd4677f910",
+            "rowCount": 2770,
+            "expectedRowCount": 2770
+          },
+          {
+            "label": "회사 홈페이지",
+            "url": "http://www.eu-cast.com"
+          }
+        ]
+      },
+      "revenueMix": null,
+      "issues": [
+        "공시 일괄 자료에서 지원되는 원화 재무제표를 확보하지 못했습니다. 신규 상장·외화 보고 기업 등은 개별 공시 확인이 필요합니다."
+      ],
+      "valuation": {
+        "per": null,
+        "pbr": null,
+        "status": "unavailable",
+        "reason": "검증된 12개월 선행 EPS·BPS가 없습니다. 연간 추정 PER로 대체하지 않습니다."
+      },
+      "valuationHistory": [],
+      "forecastGrowth": [
+        {
+          "year": 2027,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        },
+        {
+          "year": 2028,
+          "revenue": null,
+          "operatingProfit": null,
+          "netIncome": null,
+          "revenueGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "operatingGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          },
+          "netGrowth": {
+            "value": null,
+            "status": "자료 없음"
+          }
+        }
+      ]
+    }
+  }
+}

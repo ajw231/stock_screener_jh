@@ -1,0 +1,10 @@
+{
+  "verified": false,
+  "verifiedAgainst": "실응답과 HTS 대조 후 기록",
+  "basis": "CFS",
+  "asOfField": "estdate",
+  "moneyMultiplier": 100000000,
+  "columns": [],
+  "metrics": {},
+  "note": "DATA1~5의 열 방향, output2/3 행 순서, 단위, 실적/추정 구분을 확인하기 전에는 verified를 true로 변경하지 마세요. README.md 참조."
+}

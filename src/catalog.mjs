@@ -1,0 +1,88 @@
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { publicSnapshot } from './public-snapshots.mjs';
+import { dashboard, finite, growth, samePeriodPrevious } from './metrics.mjs';
+
+const config = name => new URL(`../config/${name}.json`, import.meta.url);
+const read = (name, fallback) => existsSync(fileURLToPath(config(name))) ? JSON.parse(readFileSync(config(name), 'utf8')) : fallback;
+const references = read('companies', []);
+export const universe = read('market-universe', { complete:false, companies:references, scope:'listed_companies' });
+const financials = read('market-financials', { bundles:{} });
+const quotes = read('market-quotes', { quotes:{} });
+const publicMarket = read('market-public', { bundles:{} });
+const actualEps = read('market-eps', { bundles:{} });
+export const refreshStatus = read('refresh-status', {status:'not_configured',lastSuccessfulAt:null,sources:{}});
+export const companies = universe.companies.map(company => ({ ...references.find(row=>row.ticker===company.ticker), ...company,
+  basis:financials.bundles[company.ticker]?.basis || references.find(row=>row.ticker===company.ticker)?.basis || null }));
+const hasFlows = row => ['revenue','operatingProfit','netIncome'].some(key=>finite(row[key]));
+export const financialsAvailable = bundle => (bundle?.financials || []).some(hasFlows);
+const noForecasts = () => ({ provider:null,label:'추정 자료 미확보',sourceKind:'broker_estimate',status:'not_connected',rows:[] });
+
+function listingProfile(company) {
+  return {
+    headline:company.products || `${company.sector || '업종 미확인'} 기업`,
+    summary:`${company.name}은(는) ${company.market} 상장기업입니다. 거래소 분류 업종은 ${company.sector || '미확인'}입니다.`,
+    details:[company.products ? `거래소에 등록된 주요 제품·사업: ${company.products}` : '거래소 목록에 주요 제품 설명이 없습니다.',
+      [company.listedAt && `상장일 ${company.listedAt}`,company.region && `소재 지역 ${company.region}`,company.fiscalMonth && `${company.fiscalMonth}월 결산`].filter(Boolean).join(' · ')].filter(Boolean),
+    businessModel:company.products ? `주요 제품·사업: ${company.products}` : '세부 사업 설명 미확보',
+    businesses:company.products ? [{name:'주요 제품·사업',description:company.products}] : [],
+    checkedAt:universe.asOf, sourceKind:'listing_metadata',
+    sources:[universe.source,company.homepage && {label:'회사 홈페이지',url:company.homepage}].filter(Boolean)
+  };
+}
+
+export function companySnapshot(company, store, details = {}) {
+  const stored = store.bundle('live',company.ticker);
+  const reference = publicSnapshot(company);
+  const bulk = financials.bundles[company.ticker];
+  const collected = stored?.financials?.length ? stored : null;
+  const web = collected ? {} : publicMarket.bundles[company.ticker] || {};
+  const data = collected || (bulk ? { ...reference, ...bulk, sourceKind:'market_public_snapshot', checkedAt:bulk.checkedAt || bulk.financials.map(row=>row.asOf).filter(Boolean).sort().at(-1) || financials.asOf,
+    issues:[...(reference?.issues || []),...(bulk.issues || [])],
+    sources:[financials.source,...(reference?.sources || [])].filter(Boolean)
+  } : reference || stored || {});
+  const basis = collected?.company?.basis || collected?.financials?.[0]?.basis || bulk?.basis || data.company?.basis || company.basis;
+  const quote = web.quote || collected?.quote || quotes.quotes[company.ticker] || data.quote || null;
+  const epsRows = collected ? [] : [...(actualEps.bundles[company.ticker]?.annual || []).map(row=>({...row,bulkEps:true})),...(web.financials || [])];
+  const records = (data.financials || []).map(row=>{
+    if(row.frequency!=='annual' || Object.hasOwn(row,'eps'))return row;
+    const supplement = epsRows.find(item=>item.year===row.year && item.basis===row.basis && item.currency===row.currency && finite(item.eps)
+      && (!item.periodEnd || item.periodEnd===row.periodEnd)
+      && (!item.bulkEps || (item.epsSource?.reportEnd || item.source?.reportEnd)===(row.componentSources?.PL?.reportEnd || row.source?.reportEnd)));
+    return supplement ? {...row,eps:supplement.eps,epsSource:supplement.epsSource || supplement.source,epsShareBasis:supplement.epsShareBasis || supplement.shareBasis || 'reported',epsObservedAt:supplement.observedAt || supplement.asOf} : row;
+  });
+  const forecasts = web.forecasts || data.forecasts || noForecasts();
+  const result = {
+    ...data, company:{...company,basis}, mode:'live',capturedAt:data.capturedAt || null,refresh:refreshStatus,
+    quote,
+    sources:[...(data.sources || []),...(quote?.source && !(data.sources || []).some(source=>source.url===quote.source.url) ? [quote.source] : [])],
+    financials:records,forecasts,consensus:web.forecasts?.sourceKind==='market_consensus' ? web.forecasts : data.consensus || null,
+    prices:web.prices || [],priceBasis:web.priceBasis || null,corporateActions:web.corporateActions || [],
+    publicSource:{label:'네이버 증권',url:`https://stock.naver.com/domestic/stock/${company.ticker}/info`},
+    profile:data.profile || details[company.ticker]?.profile || web.profile || listingProfile(company),
+    revenueMix:data.revenueMix || details[company.ticker]?.revenueMix || null,
+    issues:[...(data.issues || []).filter(issue=>!web.forecasts || !issue.startsWith('보조 전망은')), ...(!data.financials?.length ? ['공시 일괄 자료에서 지원되는 원화 재무제표를 확보하지 못했습니다. 신규 상장·외화 보고 기업 등은 개별 공시 확인이 필요합니다.'] : [])]
+  };
+  return dashboard(result,store.history('live',company.ticker));
+}
+
+export function screenRow(snapshot) {
+  const company = snapshot.company;
+  const rows = snapshot.financials.filter(hasFlows).sort((a,b)=>(b.periodEnd || b.period).localeCompare(a.periodEnd || a.period));
+  const latest = rows[0];
+  const previous = latest && rows.find(row=>samePeriodPrevious(row,latest));
+  return {ticker:company.ticker,name:company.name,market:company.market,sector:company.sector,basis:company.basis,
+    financialPeriod:latest?.period || null,periodEnd:latest?.periodEnd || null,financialFrequency:latest?.frequency || null,
+    revenue:latest?.revenue ?? null,operatingProfit:latest?.operatingProfit ?? null,netIncome:latest?.netIncome ?? null,
+    opm:latest?.opm ?? null,revenueYoy:latest?.revenueYoy ?? null,operatingYoy:growth(latest?.operatingProfit,previous?.operatingProfit).value,
+    marketCap:snapshot.quote?.marketCap ?? null,quoteAsOf:snapshot.quote?.asOf || null,quoteObservedAt:snapshot.quote?.observedAt || null,
+    per:snapshot.valuation?.per ?? null,pbr:null,valuationBasis:snapshot.valuation?.per!=null ? 'annual_actual' : null,valuationYear:snapshot.valuation?.year ?? null,financialsAvailable:financialsAvailable(snapshot),
+    consensusAvailable:!!snapshot.forecasts?.rows?.some(row=>row.status==='estimate') || !!snapshot.consensus?.rows?.length,profileAvailable:!!snapshot.profile,
+    revenueMixAvailable:!!snapshot.revenueMix,financialsAsOf:snapshot.checkedAt || null};
+}
+
+export function marketScreen(list, store, details) {
+  return {asOf:financials.asOf || universe.asOf,refresh:refreshStatus,
+    universe:{...universe,companies:undefined,loadedCount:list.length,complete:universe.complete===true && list.length===universe.expectedCount},
+    rows:list.map(company=>screenRow(companySnapshot(company,store,details)))};
+}

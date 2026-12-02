@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+data/
+*.log
+node_modules/
+__pycache__/
+*.pyc
+dist/
+deliverables/
+.openai/*.tar.gz
+.openai/*.tar

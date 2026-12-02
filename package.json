@@ -1,0 +1,16 @@
+{
+  "name": "equity-snapshot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.0.0" },
+  "scripts": {
+    "build": "node scripts/export-preview.mjs --site",
+    "start": "node --env-file-if-exists=.env src/server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "legacy:sync": "node --env-file-if-exists=.env src/sync.mjs",
+    "refresh": "python scripts/refresh-market.py",
+    "check:config": "python scripts/refresh-market.py --check-config",
+    "check:static": "node scripts/check-static.mjs"
+  }
+}

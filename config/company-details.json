@@ -1,0 +1,76 @@
+{
+  "005930": {
+    "profile": {
+      "headline": "반도체부터 스마트폰·가전까지 만드는 종합 전자기업",
+      "summary": "스마트폰·TV·가전 등 완제품과 메모리·시스템 반도체, 디스플레이를 함께 사업화합니다. 소비자용 제품과 기업 고객용 부품을 모두 판매하는 구조입니다.",
+      "details": [
+        "완제품 사업인 DX는 스마트폰과 네트워크 장비, TV·생활가전 등을 담당합니다. 반도체 사업인 DS는 데이터를 처리·저장하는 메모리, 시스템 반도체를 개발하는 시스템 LSI, 고객이 설계한 반도체를 제조하는 파운드리로 구성됩니다.",
+        "디스플레이 사업은 스마트폰·IT 기기 등에 들어가는 패널을 공급하고, Harman은 차량용 전장과 오디오 제품을 판매합니다. 따라서 같은 회사 안에서도 소비자에게 완제품을 판매하는 사업과 다른 제조사에 부품·제조 서비스를 공급하는 사업을 함께 살펴볼 수 있습니다."
+      ],
+      "businessModel": "완제품 판매, 반도체·디스플레이 부품 공급, 반도체 위탁생산을 통해 매출이 발생합니다.",
+      "businesses": [
+        {"name":"DX", "description":"스마트폰·네트워크 장비, TV·생활가전 등 완제품"},
+        {"name":"DS", "description":"메모리, 시스템 LSI 및 파운드리"},
+        {"name":"SDC·Harman", "description":"디스플레이와 차량용 전장·오디오 제품"}
+      ],
+      "checkedAt":"2026-12-01",
+      "sources":[{"label":"삼성전자 공식 사업 소개", "url":"https://www.samsung.com/global/ir/ir-resources/our-business/"}, {"label":"삼성전자 주주서한", "url":"https://www.samsung.com/global/ir/governance-csr/lettertoshareholders/"}]
+    }
+  },
+  "000660": {
+    "profile": {
+      "headline": "DRAM과 NAND를 공급하는 메모리 반도체 기업",
+      "summary": "데이터 처리에 필요한 DRAM과 정보를 저장하는 NAND Flash를 개발·생산합니다. AI 서버용 HBM과 서버 DRAM, 기업용 SSD 등도 주요 제품군에 포함됩니다.",
+      "details": [
+        "DRAM은 기기가 데이터를 처리하는 동안 사용하는 메모리로, 서버용 DDR5와 AI 연산에 쓰이는 HBM 등이 여기에 속합니다. NAND는 전원이 꺼져도 데이터를 보관하는 저장용 메모리이며, 이를 활용한 기업용 SSD도 공급합니다.",
+        "매출은 이 같은 메모리·저장장치 제품을 글로벌 고객사에 공급하면서 발생합니다. 제품 구성을 볼 때 HBM은 DRAM에, SSD는 NAND 기반 저장장치에 포함되는 관계를 함께 구분해야 사업별 매출을 중복해서 해석하지 않을 수 있습니다."
+      ],
+      "businessModel": "메모리 반도체와 저장장치 제품을 글로벌 고객사에 공급해 매출이 발생합니다.",
+      "businesses": [
+        {"name":"DRAM", "description":"HBM, 서버 DDR5 등 데이터 처리용 메모리"},
+        {"name":"NAND", "description":"NAND Flash와 기업용 SSD 등 데이터 저장용 제품"}
+      ],
+      "checkedAt":"2026-12-01",
+      "sources":[{"label":"SK하이닉스 공식 2026년 3분기 발표·회사 소개", "url":"https://news.skhynix.com/en/q3-2026-business-results/"}]
+    }
+  },
+  "326030": {
+    "profile": {
+      "headline": "뇌전증 신약 엑스코프리를 미국에서 직접 판매하는 제약사",
+      "summary": "세노바메이트를 개발하고 미국에서는 엑스코프리라는 제품명으로 직접 판매합니다. 상업화 수익을 추가 제품 도입과 후속 신약 연구개발에 재투자합니다.",
+      "details": [
+        "미국에서는 현지법인 SK Life Science의 직접판매망을 통해 엑스코프리 사업을 운영합니다. 신약 개발에 더해 미국에서 직접 상업화를 진행하는 구조이며, 회사는 이 판매망을 활용할 추가 제품 도입도 추진하고 있습니다.",
+        "매출은 엑스코프리 미국 판매와 기타매출로 나뉩니다. 기타매출에는 완제·원료의약품 공급뿐 아니라 로열티, 임상 진행매출, 마일스톤 등이 포함되므로, 제품 판매와 계약에 따른 수익을 구분해서 보면 매출의 성격을 이해하기 쉽습니다."
+      ],
+      "businessModel": "미국 엑스코프리 판매, 완제·원료의약품 공급과 로열티·마일스톤 등을 포함한 용역수익으로 매출이 구성됩니다.",
+      "businesses": [
+        {"name":"XCOPRI 미국 판매", "description":"미국 직접판매망을 통한 세노바메이트 매출"},
+        {"name":"의약품 공급", "description":"완제의약품·원료의약품(DP/API) 매출"},
+        {"name":"용역수익", "description":"로열티, 임상 진행매출 및 마일스톤 등"}
+      ],
+      "checkedAt":"2026-12-01",
+      "sources":[{"label":"SK바이오팜 공식 2026년 3분기 실적 발표", "url":"https://www.skbp.com/kor/news/view.do?boardCode=BDCD0002&boardSeq=812&currentPage=1"}]
+    },
+    "revenueMix": {
+      "status":"verified", "year":2026, "quarter":3, "period":"2026Q3", "periodType":"quarter", "basis":"CFS", "currency":"KRW",
+      "dimension":"매출 유형", "measure":"externalRevenue", "totalRevenue":258400000000,
+      "segments":[{"name":"XCOPRI 미국", "revenue":223600000000}, {"name":"용역수익", "revenue":28900000000}, {"name":"DP/API 공급", "revenue":5900000000}],
+      "sourceLabel":"SK바이오팜 2026년 3분기 실적 발표", "sourceUrl":"https://www.skbp.com/kor/news/view.do?boardCode=BDCD0002&boardSeq=812&currentPage=1",
+      "checkedAt":"2026-12-01", "note":"공식 발표의 억원 단위 수치로 계산. 2026-12-01 확인한 공개자료이며 자동 갱신 전입니다."
+    }
+  },
+  "036620": {
+    "profile": {
+      "headline": "스노우피크 어패럴과 엑티몬을 전개하는 소비재 기업",
+      "summary": "일상과 아웃도어를 아우르는 스노우피크 어패럴과 모바일 액세서리 브랜드 엑티몬을 운영합니다.",
+      "details": [
+        "스노우피크 어패럴은 일상과 야외 활동에서 착용하는 의류·패션 제품을 전개합니다. 기업을 이해할 때에는 스노우피크라는 브랜드 이름뿐 아니라 감성코퍼레이션이 운영하는 어패럴 사업의 제품 범위를 구분해서 보는 것이 좋습니다.",
+        "엑티몬은 충전기, 보조배터리, 케이블 등 모바일 액세서리를 판매하는 사업입니다. 패션 제품과 모바일 주변기기라는 서로 다른 제품군에서 매출이 발생하므로, 최근 분기의 매출 구성을 통해 각 사업이 회사 전체에서 차지하는 비중을 확인할 수 있습니다."
+      ],
+      "businessModel": "의류·패션 제품과 충전기·보조배터리 등 모바일 액세서리를 판매해 매출이 발생합니다.",
+      "businesses":[{"name":"스노우피크 어패럴", "description":"라이프스타일 아웃도어 의류·패션 제품"}, {"name":"엑티몬", "description":"충전기, 보조배터리, 케이블 등 모바일 액세서리"}],
+      "checkedAt":"2026-12-01",
+      "sources":[{"label":"감성코퍼레이션 공식 브랜드 소개", "url":"https://www.gamsungcorp.co.kr/"}]
+    }
+  }
+}
