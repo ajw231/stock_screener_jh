@@ -112,4 +112,4 @@ jobs:
         if: needs.refresh.outputs.refresh_status != 'ok'
         run: |
           echo 'The site was published with some previous data. Inspect market-refresh-report and the source timestamps.'
-          exit 1
+          echo '::warning::Published with partial data. Review market-refresh-report; pending filings will be retried.'

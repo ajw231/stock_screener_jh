@@ -258,8 +258,15 @@ def parse_prices(payload, ticker, as_of):
     if has_doctype:
         raise PublicDataError('price_schema')
     try:
+        if isinstance(payload, bytes):
+            # Expat cannot read multibyte XML encodings such as EUC-KR.
+            declaration = re.match(br'\s*<\?xml[^>]*encoding=[\"\x27]([^\"\x27]+)', payload[:256], re.I)
+            encoding = declaration.group(1).decode('ascii').lower() if declaration else 'utf-8-sig'
+            if encoding not in ('utf-8', 'utf-8-sig', 'euc-kr', 'euc_kr', 'cp949', 'ks_c_5601-1987'):
+                raise PublicDataError('price_encoding')
+            payload = payload.decode(encoding)
         root = ET.fromstring(payload)
-    except ET.ParseError:
+    except (ET.ParseError, ValueError, LookupError):
         raise PublicDataError('price_schema') from None
     chart = root.find('.//chartdata')
     if chart is not None and chart.attrib.get('symbol') not in (None, ticker):
@@ -398,6 +405,10 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
                     if exc.fatal:
                         aborted = True
                         break
+                except Exception:
+                    # Keep already parsed components; never expose exception text.
+                    errors.add('component_error')
+                    local_errors.append({'component': component, 'code': 'component_error'})
             if quote_updated:
                 # Basic quotes often omit capitalization. The optional public
                 # integration payload uses explicit Korean units; failure here
@@ -410,6 +421,9 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
                         if exc.fatal:
                             errors.add(exc.code)
                             aborted = True
+                    except Exception:
+                        errors.add('component_error')
+                        local_errors.append({'component': 'marketCap', 'code': 'component_error'})
                 if bundle['quote']['marketCap'] is None:
                     counts['missingMarketCapCompanies'] += 1
                 else:

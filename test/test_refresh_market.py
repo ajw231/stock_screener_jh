@@ -18,6 +18,17 @@ def unavailable_public(*args, **kwargs):
 
 
 class RefreshMarketTests(unittest.TestCase):
+    def test_partial_dart_publishes_and_retains_retry_cursor(self):
+        status, code = MODULE.refresh_market(self.root, {'DART_API_KEY': 'key'},
+            dart_refresh=lambda *a, **kw: {'status': 'partial', 'publishable': True, 'changed': True,
+                'nextState': {'cursor': '2026-12-01', 'processedFilings': ['20261202000001']}, 'errorCodes': ['pending']},
+            naver_refresh=unavailable_public, now=NOW)
+        self.assertEqual(code, 0)
+        self.assertEqual(status['status'], 'partial')
+        self.assertEqual(MODULE.read_json(self.root / 'config/refresh-state.json', {})['dart']['cursor'], '2026-12-01')
+        self.assertEqual(status['sources']['dart']['errorCodes'], ['pending'])
+    def test_public_local_error_is_not_silently_removed_from_diagnostics(self):
+        self.assertEqual(MODULE.safe_result({'errorCodes': ['local_error']})['errorCodes'], ['local_error'])
     def setUp(self):
         base = Path(__file__).resolve().parents[1] / 'deliverables'
         base.mkdir(exist_ok=True)

@@ -382,11 +382,11 @@ def _announcements(client, begin, end):
 
 
 def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.sleep):
-    """Atomically update market-financials.json after a fully successful API run.
+    """Atomically save validated issuer-years, retaining pending issuer-years.
 
     fetcher(endpoint, params) -> dict for JSON, bytes for corpCode.xml ZIP.
     state: {cursor: ISO date, processedFilings: [14-digit receipt IDs]}.
-    Failed runs return the old nextState and never mutate the public JSON.
+    Pending filings keep the cursor back for retry. Other failures remain atomic.
     """
     root, state = Path(root), copy.deepcopy(state or {})
     observed_at = datetime.now(timezone.utc).isoformat()
@@ -417,6 +417,7 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
         counts["announcements"] = len(announcements)
         processed = {value for value in state.get("processedFilings", []) if re.fullmatch(r"\d{14}", str(value))}
         selected = {}
+        group_ids = {}
         accepted = set()
         for filing in sorted(announcements, key=lambda value: value["rcept_no"]):
             filing_id, ticker = filing["rcept_no"], reverse.get(filing["corp_code"])
@@ -435,6 +436,7 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
             if year < 2015 or year > today.year:
                 raise DartError("period", "DART 공시의 사업연도가 유효하지 않습니다.")
             selected.setdefault((ticker, year), {})[quarter] = filing
+            group_ids.setdefault((ticker, year), set()).add(filing_id)
             # Older revisions in the same response are covered by its latest revision.
             # Commit these IDs only if the entire collection run succeeds.
             accepted.add(filing_id)
@@ -450,6 +452,7 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
             first_quarter = next(iter(triggers))
             order = [first_quarter] + [quarter for quarter in REPORT_CODES if quarter != first_quarter]
             unsupported = False
+            pending = False
             for quarter in order:
                 expected = triggers.get(quarter, {}).get("rcept_no")
                 candidates = [basis] if basis else ["CFS", "OFS"]
@@ -463,7 +466,8 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
                 if raw is None:
                     counts["noDataReports"] += 1
                     if expected:
-                        raise DartError("pending", "새 공시가 재무정보 API에 아직 제공되지 않아 기존 실적을 유지합니다.")
+                        pending = True
+                        break
                     continue
                 try:
                     fetched[quarter] = normalize_financials(raw, year=year, quarter=quarter, basis=basis, corp_code=mapping[ticker], as_of=as_of, expected_filing=expected, observed_at=observed_at)
@@ -471,6 +475,15 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
                     counts["unsupportedCurrency"] += 1
                     unsupported = True
                     break
+                except DartError as exc:
+                    if exc.code != "pending":
+                        raise
+                    pending = True
+                    break
+            if pending:
+                counts["pendingIssuerYears"] += 1
+                accepted.difference_update(group_ids[(ticker, year)])
+                continue
             if unsupported:
                 accepted.update(item["rcept_no"] for item in triggers.values())
                 continue
@@ -492,12 +505,15 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
             counts["updatedPeriods"] += len(fetched)
             accepted.update(item["rcept_no"] for item in triggers.values())
         changed = bool(counts["updatedCompanies"])
+        if counts["pendingIssuerYears"] and not changed:
+            return {**base, "status": "failed", "errorCode": "pending", "counts": {**dict(counts), "apiCalls": client.calls}}
         if counts["skippedNonDecember"]:
             issues.append("비12월 결산 기업은 자동 수집 대상에서 제외하고 기존 실적을 유지했습니다.")
         if counts["unsupportedCurrency"]:
             issues.append("외화 공시는 자동 변환하지 않고 기존 실적을 유지했습니다.")
-        cutoff = (today - timedelta(days=100)).strftime("%Y%m%d")
-        next_state = {"cursor": as_of, "processedFilings": sorted(value for value in processed | accepted if value[:8] >= cutoff)}
+        next_cursor = cursor.isoformat() if counts["pendingIssuerYears"] else as_of
+        cutoff = (date.fromisoformat(next_cursor) - timedelta(days=100)).strftime("%Y%m%d")
+        next_state = {"cursor": next_cursor, "processedFilings": sorted(value for value in processed | accepted if value[:8] >= cutoff)}
         if changed:
             updated.setdefault("bulkSource", copy.deepcopy(original.get("source")))
             updated["source"] = {"label": "금융감독원 DART 공시 실적 · 일괄자료 및 API", "url": SOURCE["url"]}
@@ -526,7 +542,7 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
                     temporary.unlink(missing_ok=True)
                 except OSError:
                     pass
-        return {**base, "status": "ok", "changed": changed, "nextCursor": as_of, "nextState": next_state, "counts": {**dict(counts), "apiCalls": client.calls}, "issues": issues}
+        return {**base, "status": "partial" if counts["pendingIssuerYears"] else "ok", "publishable": True, "errorCodes": ["pending"] if counts["pendingIssuerYears"] else [], "changed": changed, "nextCursor": next_cursor, "nextState": next_state, "counts": {**dict(counts), "apiCalls": client.calls}, "issues": issues}
     except DartError as exc:
         return {**base, "status": "failed", "counts": {**dict(counts), "apiCalls": client.calls}, "errorCode": exc.code, "issues": [str(exc)]}
     except Exception:

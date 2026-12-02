@@ -38,6 +38,11 @@ def prices(code='005930'):
 
 
 class NaverParsingTests(unittest.TestCase):
+    def test_euc_kr_xml_bytes_decode_before_expat(self):
+        raw = ('<?xml version="1.0" encoding="euc-kr"?>' + prices().replace('<protocol>', '<protocol name="삼성전자">')).encode('euc-kr')
+        self.assertEqual(M.parse_prices(raw, '005930', '2026-12-02'), M.parse_prices(prices(), '005930', '2026-12-02'))
+        with self.assertRaises(M.PublicDataError):
+            M.parse_prices(b'<?xml version="1.0" encoding="unknown"?><protocol/>', '005930', '2026-12-02')
     def test_annual_amount_units_forecast_separation_and_unknown_publication_date(self):
         result = M.parse_annual(annual(), '005930', '2026-12-02', OBSERVED)
         self.assertEqual(len(result['financials']), 1)
@@ -136,6 +141,14 @@ class NaverParsingTests(unittest.TestCase):
 
 
 class NaverRefreshTests(unittest.TestCase):
+    def test_unexpected_price_parser_error_keeps_quotes_and_continues_batch(self):
+        with patch.object(M, 'parse_prices', side_effect=ValueError('private response')):
+            result = self.refresh(limit=None)
+        self.assertEqual(result['status'], 'partial')
+        self.assertEqual(result['counts']['updatedCompanies'], 2)
+        self.assertEqual(self.read()['bundles']['005930']['quote']['price'], 50000)
+        self.assertIn('component_error', result['errorCodes'])
+        self.assertNotIn('private response', json.dumps(result))
     def setUp(self):
         (ROOT / 'deliverables').mkdir(exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(dir=ROOT / 'deliverables')

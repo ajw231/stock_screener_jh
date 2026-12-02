@@ -19,7 +19,7 @@ SAFE_ERROR_CODES = frozenset(('010', '011', '012', '013', '014', '020', '021', '
     'public_access_blocked', 'public_batch_stopped', 'financial_schema', 'financial_unit',
     'financial_period', 'future_actual', 'conflicting_metrics', 'price_schema', 'future_price',
     'invalid_price_history', 'empty_price_history', 'conflicting_prices', 'ticker_mismatch',
-    'invalid_ticker', 'invalid_previous_data', 'market_cap_unavailable'))
+    'invalid_ticker', 'invalid_previous_data', 'market_cap_unavailable', 'market_cap_schema', 'price_encoding', 'component_error', 'local_error'))
 
 def read_json(path, fallback):
     return json.loads(path.read_text('utf-8')) if path.exists() else fallback
@@ -88,7 +88,7 @@ def refresh_market(root, env, *, dart_refresh=None, naver_refresh=None, now=None
             result = dart_refresh(root, env['DART_API_KEY'], as_of, state=dart_state)
         except Exception:
             result = {'status': 'failed', 'changed': False}
-        if result.get('status') == 'ok':
+        if result.get('status') == 'ok' or (result.get('status') == 'partial' and result.get('publishable')):
             successful.append('dart')
             if isinstance(result.get('nextState'), dict):
                 # State contains cursor and public filing IDs only; never copy
@@ -122,7 +122,7 @@ def refresh_market(root, env, *, dart_refresh=None, naver_refresh=None, now=None
     for source, result in results.items():
         result['lastSuccessfulAt'] = attempted_at if source in successful else previous_status.get('sources', {}).get(source, {}).get('lastSuccessfulAt')
     overall = 'ok' if len(successful) == 2 else 'partial' if successful else 'failed'
-    if results['naver'].get('status') == 'partial' and overall == 'ok':
+    if any(value.get('status') == 'partial' for value in results.values()) and overall == 'ok':
         overall = 'partial'
     status = {'schemaVersion': 1, 'status': overall, 'lastAttemptAt': attempted_at,
               'lastSuccessfulAt': attempted_at if successful else previous_status.get('lastSuccessfulAt'),

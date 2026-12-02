@@ -67,6 +67,32 @@ class Fake:
 
 
 class RefreshDartTests(unittest.TestCase):
+    def test_pending_year_retains_old_data_but_saves_other_year_and_retries(self):
+        ready_id = '20261129000002'
+        pending_old = '20261128000001'
+        pending_id = FILING[3]
+        fake = Fake(filings=[announcement(year=2025, filing=ready_id), announcement(filing=pending_old), announcement()])
+        def mixed(endpoint, params):
+            if endpoint != 'fnlttSinglAcntAll.json':
+                return fake(endpoint, params)
+            if params['bsns_year'] == '2026':
+                return {'status': '013'}
+            quarter = {v: k for k, v in M.REPORT_CODES.items()}[params['reprt_code']]
+            return financial(quarter, year=2025, filing=ready_id)
+        result = self.run_refresh(mixed, state={'cursor': '2026-11-29', 'processedFilings': []})
+        self.assertEqual(result['status'], 'partial')
+        self.assertTrue(result['publishable'])
+        self.assertEqual(result['nextState']['cursor'], '2026-11-29')
+        self.assertIn(ready_id, result['nextState']['processedFilings'])
+        self.assertNotIn(pending_id, result['nextState']['processedFilings'])
+        self.assertNotIn(pending_old, result['nextState']['processedFilings'])
+        saved = self.current()['bundles'][TICKER]['financials']
+        self.assertTrue(saved)
+        self.assertTrue(all(row['year'] == 2025 for row in saved))
+        retry = self.run_refresh(Fake(filings=[announcement()]), state=result['nextState'])
+        self.assertEqual(retry['status'], 'ok')
+        self.assertIn(pending_id, retry['nextState']['processedFilings'])
+        self.assertTrue(any(row['year'] == 2026 for row in self.current()['bundles'][TICKER]['financials']))
     def setUp(self):
         scratch = Path(__file__).resolve().parents[1] / "deliverables"
         scratch.mkdir(exist_ok=True)
