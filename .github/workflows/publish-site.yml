@@ -32,10 +32,12 @@ jobs:
         with:
           node-version: '24'
       - uses: actions/configure-pages@v6.0.0
+      - name: Check release files
+        run: npm run check:source
+      - name: Test the saved source
+        run: npm test
       - name: Build the saved data without contacting data providers
-        run: |
-          npm test
-          npm run build
+        run: npm run build
       - name: Validate exported data and credential exclusion
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
