@@ -17,13 +17,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      artifact_name: ${{ steps.artifact_name.outputs.name }}
+      artifact_id: ${{ steps.upload.outputs.artifact_id }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -42,12 +42,41 @@ jobs:
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: node scripts/check-static.mjs
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - name: Name this run's Pages artifact
+        id: artifact_name
+        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - name: Upload the built site
+        id: upload
+        uses: actions/upload-pages-artifact@v5.0.0
         with:
+          name: ${{ steps.artifact_name.outputs.name }}
           path: dist
+          retention-days: 3
+      - name: Verify that upload returned an artifact ID
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          if [[ ! "$ARTIFACT_ID" =~ ^[0-9]+$ ]]; then
+            echo '::error::Pages upload did not return an artifact ID. Deployment will not start.'
+            exit 1
+          fi
+
+  # A new job starts only after upload and build-job finalization are complete.
+  # Keep this separate: actions/deploy-pages#451 reports an artifact discovery
+  # race when upload and deploy happen back-to-back in the same job.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Publish GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5.0.1
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact_name }}
       - name: Explain snapshot freshness
         run: |
           echo '## Site published' >> "$GITHUB_STEP_SUMMARY"
