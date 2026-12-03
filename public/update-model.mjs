@@ -23,7 +23,7 @@ export function refreshSummary(refresh,now = Date.now()) {
   const scheduled = data.schedule?.enabled === true;
   const time = /^\d{2}:\d{2}$/.test(data.schedule?.time || '') ? data.schedule.time : '02:17';
   const timezone = data.schedule?.timezone === 'Asia/Seoul' ? 'KST' : data.schedule?.timezone || 'KST';
-  const modeLabel = scheduled ? `매일 ${time} ${timezone} 예약` : successfulAt ? '수동 갱신 · 예약 꺼짐' : '자동 갱신 미설정';
+  const modeLabel = scheduled ? (data.schedule?.intervalHours === 4 ? `4시간 간격 · ${time} ${timezone} 기준` : `매일 ${time} ${timezone} 예약`) : successfulAt ? '수동 갱신 · 예약 꺼짐' : '자동 갱신 미설정';
   const resultLabel = data.status === 'partial' ? '일부 자료 갱신 실패 · 이전 자료 유지'
     : data.status === 'failed' ? '최근 갱신 실패 · 이전 자료 유지'
     : successfulAt ? '갱신 성공 기록 있음' : '갱신 성공 기록 없음 · 현재 자료의 자동 갱신 미연결';

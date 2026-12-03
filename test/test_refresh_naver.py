@@ -141,6 +141,38 @@ class NaverParsingTests(unittest.TestCase):
 
 
 class NaverRefreshTests(unittest.TestCase):
+    def test_time_budget_saves_completed_company_and_resumes_next(self):
+        elapsed = [0]
+        def fetch(url):
+            raw = self.transport(url)
+            if 'sise.nhn' in url:
+                elapsed[0] = 6
+            return raw
+        first = self.refresh(limit=None, fetcher=fetch, clock=lambda: elapsed[0], max_seconds=5)
+        self.assertEqual(first['status'], 'partial')
+        self.assertIn('budget_exhausted', first['errorCodes'])
+        self.assertEqual(first['nextState'], {'offset': 1})
+        self.assertEqual(set(self.read()['bundles']), {'005930'})
+        second = self.refresh(limit=1, state=first['nextState'])
+        self.assertEqual(second['status'], 'ok')
+        self.assertEqual(second['nextState'], {'offset': 0})
+        self.assertEqual(set(self.read()['bundles']), {'005930', '000660'})
+    def test_time_budget_mid_company_saves_component_and_retries_same_issuer(self):
+        elapsed = [0]
+        def fetch(url):
+            elapsed[0] = 6
+            return self.transport(url)
+        result = self.refresh(limit=None, fetcher=fetch, clock=lambda: elapsed[0], max_seconds=5)
+        self.assertTrue(result['publishable'])
+        self.assertEqual(result['counts']['requests'], 1)
+        self.assertEqual(result['nextState'], {'offset': 0})
+        self.assertTrue(self.read()['bundles']['005930']['financials'])
+    def test_expired_budget_performs_no_requests_and_keeps_state(self):
+        result = self.refresh(state={'offset': 1}, max_seconds=0, clock=lambda: 0,
+            fetcher=lambda _: self.fail('no request after budget'))
+        self.assertEqual(result['nextState'], {'offset': 1})
+        self.assertFalse(result['publishable'])
+        self.assertIn('budget_exhausted', result['errorCodes'])
     def test_unexpected_price_parser_error_keeps_quotes_and_continues_batch(self):
         with patch.object(M, 'parse_prices', side_effect=ValueError('private response')):
             result = self.refresh(limit=None)

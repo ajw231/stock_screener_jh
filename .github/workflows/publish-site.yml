@@ -1,0 +1,52 @@
+name: Publish site
+
+on:
+  push:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Shared by direct publish and the refresh workflow's reusable deployment.
+# Collection never holds this lock, so publishing does not wait for API calls.
+concurrency:
+  group: equity-pages-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/configure-pages@v6.0.0
+      - name: Build the saved data without contacting data providers
+        run: |
+          npm test
+          npm run build
+      - name: Validate exported data and credential exclusion
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: node scripts/check-static.mjs
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: dist
+      - name: Publish GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5.0.1
+      - name: Explain snapshot freshness
+        run: |
+          echo '## Site published' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Published saved data. This job does not fetch DART or NAVER; inspect source timestamps and missing-data labels on the site.' >> "$GITHUB_STEP_SUMMARY"

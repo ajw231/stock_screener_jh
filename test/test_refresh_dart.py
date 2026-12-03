@@ -67,6 +67,44 @@ class Fake:
 
 
 class RefreshDartTests(unittest.TestCase):
+    def test_time_budget_saves_completed_year_and_does_not_mark_unfetched_filings(self):
+        elapsed = [0]
+        ready_id = '20261129000002'
+        fake = Fake(filings=[announcement(year=2025, filing=ready_id), announcement()])
+        def fetch(endpoint, params):
+            if endpoint != 'fnlttSinglAcntAll.json':
+                return fake(endpoint, params)
+            year = int(params['bsns_year'])
+            self.assertEqual(year, 2025)
+            quarter = {v: k for k, v in M.REPORT_CODES.items()}[params['reprt_code']]
+            if quarter == 2:
+                elapsed[0] = 6
+            return financial(quarter, year=year, filing=ready_id)
+        first = self.run_refresh(fetch, clock=lambda: elapsed[0], max_seconds=5,
+            state={'cursor': '2026-11-29', 'processedFilings': []})
+        self.assertEqual(first['status'], 'partial')
+        self.assertEqual(first['nextState']['cursor'], '2026-11-29')
+        self.assertIn(ready_id, first['nextState']['processedFilings'])
+        self.assertNotIn(FILING[3], first['nextState']['processedFilings'])
+        self.assertIn('budget_exhausted', first['errorCodes'])
+        self.assertTrue(self.current()['bundles'][TICKER]['financials'])
+        retry = self.run_refresh(Fake(), state=first['nextState'])
+        self.assertEqual(retry['status'], 'ok')
+        self.assertIn(FILING[3], retry['nextState']['processedFilings'])
+    def test_time_budget_mid_year_keeps_previous_data_and_state(self):
+        elapsed = [0]
+        fake = Fake()
+        def fetch(endpoint, params):
+            raw = fake(endpoint, params)
+            if endpoint == 'fnlttSinglAcntAll.json':
+                elapsed[0] = 6
+            return raw
+        state = {'cursor': '2026-11-29', 'processedFilings': []}
+        result = self.run_refresh(fetch, clock=lambda: elapsed[0], max_seconds=5, state=state)
+        self.assertEqual(result['status'], 'failed')
+        self.assertIn('budget_exhausted', result['errorCodes'])
+        self.assertEqual(result['nextState'], state)
+        self.assertEqual(self.current(), self.old)
     def test_pending_year_retains_old_data_but_saves_other_year_and_retries(self):
         ready_id = '20261129000002'
         pending_old = '20261128000001'

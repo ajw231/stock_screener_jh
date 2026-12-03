@@ -97,8 +97,9 @@ def _transport(endpoint, params):
 
 
 class DartClient:
-    def __init__(self, api_key, fetcher=None, sleep=time.sleep):
+    def __init__(self, api_key, fetcher=None, sleep=time.sleep, *, deadline=None, clock=time.monotonic):
         self.api_key, self.fetcher, self.sleep = api_key, fetcher or _transport, sleep
+        self.deadline, self.clock = deadline, clock
         self.calls = 0
 
     def get(self, endpoint, **params):
@@ -106,7 +107,11 @@ class DartClient:
             raise DartError("endpoint", "허용되지 않은 DART 조회입니다.")
         for attempt in range(3):
             self.sleep(0.25)
+            if self.deadline is not None and self.clock() >= self.deadline:
+                raise DartError('budget_exhausted', 'Collection time budget reached; resume on the next run.')
             self.calls += 1
+            if self.calls % 25 == 0:
+                print(f'DART: {self.calls} requests', flush=True)
             try:
                 value = self.fetcher(endpoint, {**params, "crtfc_key": self.api_key})
             except HTTPError as exc:
@@ -381,7 +386,7 @@ def _announcements(client, begin, end):
     return list(found.values())
 
 
-def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.sleep):
+def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.sleep, max_seconds=300, clock=time.monotonic):
     """Atomically save validated issuer-years, retaining pending issuer-years.
 
     fetcher(endpoint, params) -> dict for JSON, bytes for corpCode.xml ZIP.
@@ -396,7 +401,7 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
         return {**base, "status": "skipped", "counts": {}, "issues": ["DART_API_KEY가 없어 기존 실적을 유지합니다."]}
     if not re.fullmatch(r"[A-Za-z0-9]{40}", api_key):
         return {**base, "status": "failed", "counts": {}, "issues": ["DART_API_KEY 형식을 확인하세요. 인증키는 40자리입니다."]}
-    client = DartClient(api_key, fetcher=fetcher, sleep=sleep)
+    client = DartClient(api_key, fetcher=fetcher, sleep=sleep, deadline=clock() + max(0, max_seconds), clock=clock)
     try:
         today = date.fromisoformat(as_of)
         financial_file = root / "config" / "market-financials.json"
@@ -441,7 +446,8 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
             # Commit these IDs only if the entire collection run succeeds.
             accepted.add(filing_id)
         updated = copy.deepcopy(original)
-        for (ticker, year), triggers in sorted(selected.items()):
+        groups = sorted(selected.items())
+        for group_index, ((ticker, year), triggers) in enumerate(groups):
             triggers = {quarter: filing for quarter, filing in triggers.items() if filing["rcept_no"] not in processed}
             if not triggers:
                 continue
@@ -453,33 +459,41 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
             order = [first_quarter] + [quarter for quarter in REPORT_CODES if quarter != first_quarter]
             unsupported = False
             pending = False
-            for quarter in order:
-                expected = triggers.get(quarter, {}).get("rcept_no")
-                candidates = [basis] if basis else ["CFS", "OFS"]
-                raw = None
-                for candidate in candidates:
-                    raw = client.get("fnlttSinglAcntAll.json", corp_code=mapping[ticker], bsns_year=str(year), reprt_code=REPORT_CODES[quarter], fs_div=candidate)
-                    counts["requestedReports"] += 1
-                    if raw is not None:
-                        basis = candidate
+            try:
+                for quarter in order:
+                    expected = triggers.get(quarter, {}).get("rcept_no")
+                    candidates = [basis] if basis else ["CFS", "OFS"]
+                    raw = None
+                    for candidate in candidates:
+                        raw = client.get("fnlttSinglAcntAll.json", corp_code=mapping[ticker], bsns_year=str(year), reprt_code=REPORT_CODES[quarter], fs_div=candidate)
+                        counts["requestedReports"] += 1
+                        if raw is not None:
+                            basis = candidate
+                            break
+                    if raw is None:
+                        counts["noDataReports"] += 1
+                        if expected:
+                            pending = True
+                            break
+                        continue
+                    try:
+                        fetched[quarter] = normalize_financials(raw, year=year, quarter=quarter, basis=basis, corp_code=mapping[ticker], as_of=as_of, expected_filing=expected, observed_at=observed_at)
+                    except UnsupportedCurrency:
+                        counts["unsupportedCurrency"] += 1
+                        unsupported = True
                         break
-                if raw is None:
-                    counts["noDataReports"] += 1
-                    if expected:
+                    except DartError as exc:
+                        if exc.code != "pending":
+                            raise
                         pending = True
                         break
-                    continue
-                try:
-                    fetched[quarter] = normalize_financials(raw, year=year, quarter=quarter, basis=basis, corp_code=mapping[ticker], as_of=as_of, expected_filing=expected, observed_at=observed_at)
-                except UnsupportedCurrency:
-                    counts["unsupportedCurrency"] += 1
-                    unsupported = True
-                    break
-                except DartError as exc:
-                    if exc.code != "pending":
-                        raise
-                    pending = True
-                    break
+            except DartError as exc:
+                if exc.code != 'budget_exhausted':
+                    raise
+                for deferred_key, _ in groups[group_index:]:
+                    accepted.difference_update(group_ids[deferred_key])
+                counts['deferredIssuerYears'] = len(groups) - group_index
+                break
             if pending:
                 counts["pendingIssuerYears"] += 1
                 accepted.difference_update(group_ids[(ticker, year)])
@@ -505,13 +519,17 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
             counts["updatedPeriods"] += len(fetched)
             accepted.update(item["rcept_no"] for item in triggers.values())
         changed = bool(counts["updatedCompanies"])
+        incomplete = bool(counts["pendingIssuerYears"] or counts["deferredIssuerYears"])
+        error_codes = (["pending"] if counts["pendingIssuerYears"] else []) + (["budget_exhausted"] if counts["deferredIssuerYears"] else [])
+        if counts["deferredIssuerYears"] and not changed:
+            return {**base, "status": "failed", "errorCodes": error_codes, "counts": {**dict(counts), "apiCalls": client.calls}}
         if counts["pendingIssuerYears"] and not changed:
             return {**base, "status": "failed", "errorCode": "pending", "counts": {**dict(counts), "apiCalls": client.calls}}
         if counts["skippedNonDecember"]:
             issues.append("비12월 결산 기업은 자동 수집 대상에서 제외하고 기존 실적을 유지했습니다.")
         if counts["unsupportedCurrency"]:
             issues.append("외화 공시는 자동 변환하지 않고 기존 실적을 유지했습니다.")
-        next_cursor = cursor.isoformat() if counts["pendingIssuerYears"] else as_of
+        next_cursor = cursor.isoformat() if incomplete else as_of
         cutoff = (date.fromisoformat(next_cursor) - timedelta(days=100)).strftime("%Y%m%d")
         next_state = {"cursor": next_cursor, "processedFilings": sorted(value for value in processed | accepted if value[:8] >= cutoff)}
         if changed:
@@ -542,7 +560,7 @@ def refresh_dart(root, api_key, as_of, *, fetcher=None, state=None, sleep=time.s
                     temporary.unlink(missing_ok=True)
                 except OSError:
                     pass
-        return {**base, "status": "partial" if counts["pendingIssuerYears"] else "ok", "publishable": True, "errorCodes": ["pending"] if counts["pendingIssuerYears"] else [], "changed": changed, "nextCursor": next_cursor, "nextState": next_state, "counts": {**dict(counts), "apiCalls": client.calls}, "issues": issues}
+        return {**base, "status": "partial" if incomplete else "ok", "publishable": True, "errorCodes": error_codes, "changed": changed, "nextCursor": next_cursor, "nextState": next_state, "counts": {**dict(counts), "apiCalls": client.calls}, "issues": issues}
     except DartError as exc:
         return {**base, "status": "failed", "counts": {**dict(counts), "apiCalls": client.calls}, "errorCode": exc.code, "issues": [str(exc)]}
     except Exception:

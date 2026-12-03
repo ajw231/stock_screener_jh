@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {formatSeoulTime,quoteTimeLabel,refreshSummary} from '../public/update-model.mjs';
 
+test('batched refresh shows four-hour schedule only when enabled',()=>{
+  const schedule={enabled:true,intervalHours:4,time:'02:17',timezone:'Asia/Seoul'};
+  assert.match(refreshSummary({schedule}).modeLabel,/4시간 간격/);
+  assert.doesNotMatch(refreshSummary({schedule:{...schedule,enabled:false}}).modeLabel,/4시간 간격/);
+});
+
 test('observed quote time is Seoul reception time and never fabricated as a trading date',()=>{
   assert.equal(formatSeoulTime('2026-12-01T17:17:00Z'),'2026-12-02 02:17');
   assert.equal(quoteTimeLabel({asOf:null,observedAt:'2026-12-01T17:17:00Z'}),'수신 2026-12-02 02:17 KST');

@@ -311,7 +311,8 @@ def _write(path, payload):
         temp.unlink(missing_ok=True)
 
 
-def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=time.sleep, now=None, request_interval=0.35):
+def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=time.sleep, now=None, request_interval=0.35,
+                  max_seconds=300, clock=time.monotonic):
     """Refresh a rotating batch; limit=None means every registered issuer.
 
     fetcher(url)-> dict/bytes/str. Existing successful components survive another
@@ -319,6 +320,7 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
     The caller persists nextState; the all-failure case never advances it.
     """
     root = Path(root)
+    deadline = clock() + max(0, max_seconds)
     date.fromisoformat(as_of)
     state = copy.deepcopy(state or {})
     counts = {'expectedCompanies': 0, 'attemptedCompanies': 0, 'updatedCompanies': 0,
@@ -349,11 +351,14 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
         selected = (tickers[start:] + tickers[:start])[:batch_size]
         transport = fetcher or _fetch
         errors, consecutive, aborted = set(), 0, False
+        completed = 0
 
         def request(url):
             for attempt in range(2):
                 if counts['requests']:
                     sleep(max(0.0, request_interval))
+                if clock() >= deadline:
+                    raise PublicDataError('budget_exhausted', fatal=True)
                 counts['requests'] += 1
                 try:
                     return transport(url)
@@ -372,6 +377,9 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
                 sleep(1)
 
         for ticker in selected:
+            if clock() >= deadline:
+                errors.add('budget_exhausted')
+                break
             counts['attemptedCompanies'] += 1
             bundle = copy.deepcopy(updated['bundles'].get(ticker) or {})
             observed_at = _observed(now)
@@ -442,6 +450,9 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
             if aborted or consecutive >= 5:
                 errors.add('public_batch_stopped')
                 break
+            completed += 1
+            if completed % 10 == 0:
+                print(f'NAVER: processed {completed}/{len(selected)} issuers; saved candidates {counts["updatedCompanies"]}', flush=True)
         if not counts['updatedCompanies']:
             result['errorCodes'] = sorted(errors)
             return result
@@ -451,7 +462,7 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
             'note': '무료 공개 화면 기반 자료입니다. 공개되지 않은 전망은 만들지 않으며 시세·EPS의 주식수 조정 기준은 미확인입니다.'})
         _write(path, updated)
         return {**result, 'status': 'partial' if partial else 'ok', 'changed': True, 'publishable': True,
-            'nextState': {'offset': (start + counts['attemptedCompanies']) % len(tickers)},
+            'nextState': {'offset': (start + completed) % len(tickers)},
             'errorCodes': sorted(errors), 'pendingCompanies': len(tickers) - counts['attemptedCompanies']}
     except PublicDataError as exc:
         result['errorCodes'] = [exc.code]

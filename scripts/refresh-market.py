@@ -19,7 +19,7 @@ SAFE_ERROR_CODES = frozenset(('010', '011', '012', '013', '014', '020', '021', '
     'public_access_blocked', 'public_batch_stopped', 'financial_schema', 'financial_unit',
     'financial_period', 'future_actual', 'conflicting_metrics', 'price_schema', 'future_price',
     'invalid_price_history', 'empty_price_history', 'conflicting_prices', 'ticker_mismatch',
-    'invalid_ticker', 'invalid_previous_data', 'market_cap_unavailable', 'market_cap_schema', 'price_encoding', 'component_error', 'local_error'))
+    'invalid_ticker', 'invalid_previous_data', 'market_cap_unavailable', 'market_cap_schema', 'price_encoding', 'component_error', 'local_error', 'budget_exhausted'))
 
 def read_json(path, fallback):
     return json.loads(path.read_text('utf-8')) if path.exists() else fallback
@@ -127,7 +127,7 @@ def refresh_market(root, env, *, dart_refresh=None, naver_refresh=None, now=None
     status = {'schemaVersion': 1, 'status': overall, 'lastAttemptAt': attempted_at,
               'lastSuccessfulAt': attempted_at if successful else previous_status.get('lastSuccessfulAt'),
               'execution': 'github_actions' if env.get('GITHUB_ACTIONS') == 'true' else 'manual',
-              'schedule': {'timezone': 'Asia/Seoul', 'time': '02:17', 'enabled': env.get('AUTO_UPDATE_ENABLED') == 'true'},
+              'schedule': {'timezone': 'Asia/Seoul', 'time': '02:17', 'intervalHours': 4, 'enabled': env.get('AUTO_UPDATE_ENABLED') == 'true'},
               'sources': results,
               'limitations': ['기업 목록은 포함된 거래소 목록을 사용합니다.',
                               '전망치는 네이버 공개 자료에 있는 연도만 표시합니다. 없으면 전망 미제공으로 표시합니다.',
@@ -142,7 +142,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
     parser.add_argument('--check-config', action='store_true')
-    parser.add_argument('--full', action='store_true', help='Collect every registered company instead of a rotating batch')
+    parser.add_argument('--full', action='store_true', help='Visit as many issuers as the time budget allows; later runs resume the saved cursor')
     parser.add_argument('--limit', type=int, default=400, help='Public-data companies per scheduled run')
     args = parser.parse_args()
     env = dict(os.environ)
@@ -152,7 +152,7 @@ def main():
         print(json.dumps({'configured': configured, 'note': 'Only presence checked; credentials have not been authenticated.'}))
         return 0 if configured['dart'] else 2
     result, code = refresh_market(args.root, env, limit=None if args.full else max(1, args.limit))
-    print(json.dumps(result, ensure_ascii=True))
+    print(json.dumps(result, ensure_ascii=False), flush=True)
     return code
 
 if __name__ == '__main__':

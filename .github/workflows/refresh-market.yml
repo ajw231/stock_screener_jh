@@ -2,14 +2,9 @@ name: Refresh market and deploy
 
 on:
   workflow_dispatch:
-    inputs:
-      full_refresh:
-        description: 'Collect the full public-data universe (use for first run)'
-        type: boolean
-        default: true
   schedule:
-    # 02:17 Asia/Seoul. GitHub may delay scheduled execution.
-    - cron: '17 17 * * *'
+    # 02:17, 06:17, 10:17, 14:17, 18:17, 22:17 Asia/Seoul.
+    - cron: '17 1,5,9,13,17,21 * * *'
 
 permissions:
   contents: read
@@ -22,7 +17,7 @@ jobs:
   refresh:
     if: github.event_name == 'workflow_dispatch' || vars.AUTO_UPDATE_ENABLED == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 20
     permissions:
       contents: write
       pages: read
@@ -49,13 +44,19 @@ jobs:
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           AUTO_UPDATE_ENABLED: ${{ vars.AUTO_UPDATE_ENABLED }}
-          FULL_REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.full_refresh }}
+          PYTHONUNBUFFERED: '1'
         run: |
-          if [ "$FULL_REFRESH" = 'true' ]; then
-            python scripts/refresh-market.py --full
-          else
-            python scripts/refresh-market.py --limit 400
-          fi
+          python scripts/refresh-market.py --limit 400
+      - name: Keep resumable data checkpoint
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: market-refresh-checkpoint
+          path: |
+            config/market-financials.json
+            config/market-public.json
+            config/refresh-state.json
+            config/refresh-status.json
+          retention-days: 2
       - name: Validate and build
         run: |
           python -m unittest discover -s test -p 'test_*.py'
@@ -82,10 +83,6 @@ jobs:
             git commit -m 'Refresh public screening data [skip ci]'
             git push origin "HEAD:$DEFAULT_BRANCH"
           fi
-      - name: Upload the complete site
-        uses: actions/upload-pages-artifact@v5.0.0
-        with:
-          path: dist
       - name: Keep sanitized refresh report
         if: always()
         uses: actions/upload-artifact@v7.0.2
@@ -97,17 +94,17 @@ jobs:
 
   deploy:
     needs: refresh
-    runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    uses: ./.github/workflows/publish-site.yml
+    secrets: inherit
+
+  report:
+    needs: [refresh, deploy]
+    runs-on: ubuntu-latest
     steps:
-      - name: Publish GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5.0.1
       - name: Report retained data after a partial refresh
         if: needs.refresh.outputs.refresh_status != 'ok'
         run: |
