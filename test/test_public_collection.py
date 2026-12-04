@@ -47,7 +47,7 @@ class PublicCollectionTests(unittest.TestCase):
         self.assertEqual(self.read('refresh-state')['naver']['offset'], 1)
         self.assertEqual(self.read('refresh-state')['dart']['cursor'], '2026-12-01')
         self.assertEqual(report['coverage']['pricesLoaded'], 1)
-        self.assertEqual(report['coverage']['forecastsLoaded'], 1)
+        self.assertEqual(report['coverage']['actualsLoaded'], 1)
         report, code = self.collect(limit=1)
         self.assertEqual(report['coverage']['loadedCompanies'], 2)
         self.assertEqual(self.read('refresh-state')['naver']['offset'], 0)

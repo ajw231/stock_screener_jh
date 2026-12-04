@@ -1,4 +1,4 @@
-name: Fill all company data
+name: Fill reported business details
 
 on:
   workflow_dispatch:
@@ -65,7 +65,7 @@ jobs:
           naver_stopped=0
           details_stopped=0
           if [[ -n "$PRIORITY_TICKERS" ]]; then
-            python scripts/collect-public.py --tickers "$PRIORITY_TICKERS" --seconds 240 || true
+            python scripts/collect-public.py --skip-naver --tickers "$PRIORITY_TICKERS" --seconds 240 || true
             save_checkpoint
           fi
           for ((batch=1;batch<=BATCHES;batch++)); do
@@ -84,7 +84,7 @@ jobs:
               if [[ "$dart_stop" == 1 ]]; then details_stopped=1; fi
             fi
             if [[ "$naver_stopped" == 1 && "$details_stopped" == 1 ]]; then break; fi
-            options=(--seconds 240)
+            options=(--seconds 240 --skip-naver)
             if [[ "$naver_stopped" == 1 ]]; then options+=(--skip-naver); fi
             if [[ "$details_stopped" == 1 ]]; then options+=(--skip-details); fi
             echo "Collecting batch $batch/$BATCHES"

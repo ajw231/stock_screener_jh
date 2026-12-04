@@ -89,7 +89,7 @@ class RefreshExportIntegrationTests(unittest.TestCase):
             "source": {"label": "Offline baseline", "url": "https://example.test/filing"},
             "bundles": {TICKER: {"basis": "CFS", "issues": [], "financials": [{
                 "year": 2026, "quarter": 3, "period": "2026Q3", "periodEnd": "2026-09-30",
-                "frequency": "quarterly", "basis": "CFS", "currency": "KRW", "fiscalMonth": 12,
+                "frequency": "quarterly", "status":"actual", "basis": "CFS", "currency": "KRW", "fiscalMonth": 12,
                 "revenue": 111_000_000, "operatingProfit": 7_000_000, "netIncome": 5_000_000,
             }, {
                 "year": 2025, "quarter": None, "period": "2025", "periodEnd": "2025-12-31",
@@ -237,9 +237,8 @@ class RefreshExportIntegrationTests(unittest.TestCase):
             self.assertEqual(point['year'], 2025)
             self.assertEqual(point['eps'], 500, 'Forecast EPS must never become actual PER band EPS')
             self.assertEqual(point['values'], [2500, 5000, 7500, 10000, 12500])
-        estimates = [row for row in snapshot['forecasts']['rows'] if row['status'] == 'estimate']
-        self.assertEqual([row['year'] for row in estimates], [2026, 2027])
-        self.assertEqual(estimates[0]['eps'], 999)
+        self.assertNotIn('forecasts',snapshot)
+        self.assertNotIn('consensus',snapshot)
         self.assertEqual(snapshot["refresh"], status)
         screen = manifest["/api/screener?mode=live"]
         self.assertEqual(screen["rows"][0]["revenue"], 300_000_000)

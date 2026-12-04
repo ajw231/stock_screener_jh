@@ -62,11 +62,12 @@ test('screening coverage follows current data without treating balance sheets or
   for(const company of companies) {
     const bundle=companySnapshot(company,emptyStore), row=rowsByTicker.get(company.ticker);
     assert.equal(row.financialsAvailable,hasFlows(bundle.financials),company.ticker);
-    assert.equal(row.consensusAvailable,!!bundle.forecasts?.rows?.some(item=>item.status==='estimate') || !!bundle.consensus?.rows?.length,company.ticker);
+    assert.equal(Object.hasOwn(row,'consensusAvailable'),false);
+    assert.equal(row.pbr,bundle.valuation.pbr);
     assert.equal(row.marketCap,bundle.quote?.marketCap ?? null,company.ticker);
     if(!row.financialsAvailable)assert.equal(row.revenue,null);
     assert.equal(row.per,bundle.valuation.per);
-    assert.equal(row.valuationBasis,row.per==null ? null : 'annual_actual');
+    assert.equal(row.valuationBasis,'annual_actual');
     if(row.per!=null){
       assert.ok(bundle.valuation.eps>0);
       assert.equal(row.per,bundle.valuation.price/bundle.valuation.eps);
@@ -81,18 +82,18 @@ test('screening coverage follows current data without treating balance sheets or
   assert.ok(foreign.issues.some(issue=>/통화/.test(issue)));
 });
 
-test('immutable verified baseline preserves exact financial values and separates estimates',()=>{
+test('immutable verified baseline preserves exact financial values and removes estimates',()=>{
   const bio=fixedSnapshot('326030');
   assert.equal(bio.financials.find(row=>row.period==='2025').revenue,706740960308);
   assert.equal(bio.financials.find(row=>row.period==='2026Q3').revenue,258417543407);
   assert.equal(bio.financials.find(row=>row.period==='2026Q3').operatingProfit,116282873449);
-  assert.equal(bio.forecasts.provider,'HANA');
-  assert.equal(bio.consensus.rows.length,2);
+  assert.equal(Object.hasOwn(bio,'forecasts'),false);
+  assert.equal(Object.hasOwn(bio,'consensus'),false);
   assert.equal(bio.valuation.per,null);
   const gamsung=fixedSnapshot('036620');
   assert.equal(gamsung.company.basis,'OFS');
   assert.equal(gamsung.financials.find(row=>row.period==='2026Q3').revenue,54626144067);
-  assert.equal(gamsung.consensus,null);
+  assert.equal(Object.hasOwn(gamsung,'consensus'),false);
   const kb=screenRow(fixedSnapshot('105560'));
   assert.equal(kb.financialFrequency,'annual');
   assert.equal(kb.financialPeriod,'2025');

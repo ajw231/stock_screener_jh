@@ -1,0 +1,20 @@
+{
+  "companies": 2662,
+  "actualFinancialCompanies": 2659,
+  "priceHistoryCompanies": 2662,
+  "marketCapCompanies": 2662,
+  "sourceNoAnnualDataCompanies": 13,
+  "collectionPendingCompanies": 0,
+  "annualEpsCompanies": 2649,
+  "annualBpsCompanies": 2649,
+  "perHistoryCompanies": 2250,
+  "pbrHistoryCompanies": 2634,
+  "currentPerCompanies": 1622,
+  "currentPbrCompanies": 2622,
+  "perPositionCompanies": 1589,
+  "pbrPositionCompanies": 2567,
+  "nonPositiveLatestEpsCompanies": 1019,
+  "nonPositiveLatestBpsCompanies": 19,
+  "seriesFrom": "2021-01-01",
+  "methodology": "Monthly prices / realised annual EPS or BPS; retrospective annual mapping"
+}

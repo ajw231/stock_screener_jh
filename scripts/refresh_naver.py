@@ -122,7 +122,7 @@ def _basis(info):
 
 
 def parse_annual(payload, ticker, as_of, observed_at):
-    """Normalize Naver financeInfo rows; E columns remain estimates.
+    """Normalize only realised Naver financials; discard E columns.
 
     The website's annual finance table uses KRW100m for statement amounts and
     KRW for EPS/BPS. An explicit conflicting unit is rejected. Its publication
@@ -153,7 +153,10 @@ def parse_annual(payload, ticker, as_of, observed_at):
         if not 1990 <= year <= date.fromisoformat(as_of).year + 5 or not 1 <= month <= 12:
             raise PublicDataError('financial_period')
         end = f'{year}-{month:02d}-{calendar.monthrange(year, month)[1]}'
-        status = 'estimate' if title['isConsensus'] == 'Y' else 'actual'
+        if title['isConsensus']=='Y':
+            seen.add(key)
+            continue
+        status = 'actual'
         if status == 'actual' and end > as_of:
             raise PublicDataError('future_actual')
         seen.add(key)
@@ -187,18 +190,7 @@ def parse_annual(payload, ticker, as_of, observed_at):
         raise PublicDataError('financial_schema')
     present = [record for _, record in columns if any(record.get(metric) is not None for metric in METRICS.values())]
     actuals = [row for row in present if row['status'] == 'actual']
-    # Limit forward horizon, not by manufacturing absent years.
-    estimate_years = sorted({row['year'] for row in present if row['status'] == 'estimate' and row['year'] >= date.fromisoformat(as_of).year})[:3]
-    forecasts = [row for row in present if row['status'] == 'estimate' and row['year'] in estimate_years]
-    # The nearest actual from this same table is the first forecast year's YoY
-    # denominator. Never splice a different provider/vintage into that comparison.
-    prior_actuals = [row for row in actuals if forecasts and row['year'] < min(estimate_years)]
-    comparison_rows = ([max(prior_actuals, key=lambda row: row['periodEnd'])] if prior_actuals else []) + forecasts if forecasts else []
-    return {'financials': actuals, 'forecasts': {'provider': PROVIDER, 'label': '네이버 증권 공개 전망',
-        'sourceKind': 'market_consensus', 'status': 'ok' if forecasts else 'no_coverage',
-        'asOf': None, 'observedAt': observed_at, 'dateKind': 'observed_at', 'basis': accounting,
-        'source': source(ticker), 'rows': comparison_rows, 'forward12m': None,
-        'note': '공개 표에 있는 전망 연도만 표시합니다. 자료 발표일은 수집 시각과 다릅니다.'}}
+    return {'financials': actuals}
 
 
 def _market_cap(value):
@@ -272,7 +264,7 @@ def parse_prices(payload, ticker, as_of):
     if chart is not None and chart.attrib.get('symbol') not in (None, ticker):
         raise PublicDataError('ticker_mismatch')
     today = date.fromisoformat(as_of)
-    cutoff = today - timedelta(days=366 * 5)
+    cutoff = date(2021, 1, 1)
     days = {}
     items = root.findall('.//item')
     if not items:
@@ -324,7 +316,7 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
     date.fromisoformat(as_of)
     state = copy.deepcopy(state or {})
     counts = {'expectedCompanies': 0, 'attemptedCompanies': 0, 'updatedCompanies': 0,
-        'failedCompanies': 0, 'retainedCompanies': 0, 'missingForecastCompanies': 0,
+        'failedCompanies': 0, 'retainedCompanies': 0,
         'financialsUpdated': 0, 'quotesUpdated': 0, 'pricesUpdated': 0,
         'marketCapsUpdated': 0, 'missingMarketCapCompanies': 0, 'requests': 0}
     result = {'status': 'failed', 'changed': False, 'publishable': False, 'counts': counts,
@@ -386,6 +378,8 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
                 break
             counts['attemptedCompanies'] += 1
             bundle = copy.deepcopy(updated['bundles'].get(ticker) or {})
+            bundle.pop('forecasts',None)
+            bundle.pop('consensus',None)
             observed_at = _observed(now)
             successes, local_errors, quote_updated = 0, [], False
             component_status = copy.deepcopy(bundle.get('componentStatus', {}))
@@ -400,8 +394,6 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
                     if component == 'annual':
                         bundle.update(parse_annual(raw, ticker, as_of, observed_at))
                         counts['financialsUpdated'] += 1
-                        if not any(row.get('status') == 'estimate' for row in bundle['forecasts']['rows']):
-                            counts['missingForecastCompanies'] += 1
                     elif component == 'quote':
                         bundle['quote'] = parse_quote(raw, ticker, as_of, observed_at)
                         counts['quotesUpdated'] += 1
@@ -428,7 +420,7 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
             if quote_updated:
                 # Basic quotes often omit capitalization. The optional public
                 # integration payload uses explicit Korean units; failure here
-                # must not discard the usable price, history, or forecasts.
+                # must not discard the usable price, history, or actuals.
                 if bundle['quote']['marketCap'] is None and not aborted:
                     try:
                         extra = request(f'https://m.stock.naver.com/api/stock/{ticker}/integration')

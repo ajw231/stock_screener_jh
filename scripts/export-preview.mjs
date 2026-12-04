@@ -59,8 +59,6 @@ export function exportPreview({siteBuild=false,directory,requestData}={}) {
   const models = [
     modelInline('chart-model.mjs',['amountUnit','niceScale','financialChart','companyLogo']),
     modelInline('research-model.mjs',['simpleSector','conciseProfile']),
-    modelInline('forward-history-model.mjs',['forwardHistory','renderForwardHistory']),
-    modelInline('forecast-model.mjs',['forecastRows','forecastYears','compareForecast','annualDisplayRows','outlookDisplayRows']),
     modelInline('company-model.mjs',['profitSeries','revenueComposition']),
     modelInline('screener-model.mjs',['screenRows','pageRows','coverageStats','ttmPer']),
     modelInline('update-model.mjs',['refreshSummary','formatSeoulTime','quoteTimeLabel']),

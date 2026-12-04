@@ -4,7 +4,7 @@ const format = (v, digits=1) => finite(v) ? v.toLocaleString('ko-KR',{maximumFra
 
 // One amount unit per company, shared by KPIs, charts, tables and CSV exports.
 export function amountUnit(snapshot) {
-  const rows = [...(snapshot?.financials || []), ...(snapshot?.forecasts?.rows || [])];
+  const rows = (snapshot?.financials || []).filter(r=>r.status==='actual');
   const annual = rows.filter(r => r.frequency !== 'quarterly' && finite(r.revenue));
   return annual.some(r => r.revenue > 1e13)
     ? {divisor:1e12,label:'조원',digits:2}
@@ -26,23 +26,21 @@ export function niceScale(values, {minimumStep=0.1}={}) {
 }
 
 export function financialChart(rows, barKey, lineKey, {unit={divisor:1e9,label:'십억원',digits:1},id='financial',lineUnit='%',lineName='',barName=''}={}) {
+  rows=rows.filter(row=>row.status==='actual');
   if(!rows.some(r=>finite(r[barKey])||finite(r[lineKey])))return '<div class="empty"><strong>표시할 데이터가 없습니다</strong><span>해당 항목의 공개 자료가 없습니다.</span></div>';
   const w=480,h=245,left=64,right=53,top=24,bottom=35,pw=w-left-right,ph=h-top-bottom;
   const bars=rows.map(r=>finite(r[barKey])?r[barKey]/unit.divisor:null), lines=rows.map(r=>r[lineKey]);
   const br=niceScale(bars),lr=niceScale(lines),hasLines=lines.some(finite);
   const y=(v,r)=>top+ph-(v-r.min)/(r.max-r.min)*ph,x=i=>left+pw*(i+.5)/rows.length;
   const text=(tx,ty,v,anchor='end')=>`<text x="${tx}" y="${ty}" text-anchor="${anchor}">${safe(v)}</text>`;
-  const pattern=`estimate-${id.replace(/[^a-z0-9-]/gi,'')}`;
-  let svg=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${safe(barName+' · '+lineName)}"><title>${safe(barName)}: 실적은 단색, 추정은 빗금. ${safe(lineName)}: 실적은 실선, 추정은 점선.</title><defs><pattern id="${pattern}" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="#e7efff"/><path d="M-2 2L2-2M0 7L7 0M5 9L9 5" stroke="#3976ee" stroke-width="1.4"/></pattern></defs>`;
+  let svg=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${safe(barName+' · '+lineName)}"><title>${safe(barName)} · 확정 실적. ${safe(lineName)} · 실제 실적 비율.</title>`;
   for(const value of br.ticks){const py=y(value,br);svg+=`<line x1="${left}" x2="${w-right}" y1="${py}" y2="${py}" stroke="#e8edf5"/>`+text(left-9,py+4,format(value,2));}
   if(hasLines)for(const value of lr.ticks)svg+=text(w-right+9,y(value,lr)+4,format(value,2),'start');
   svg+=text(left,12,unit.label,'start');if(hasLines)svg+=text(w-right,12,lineUnit);
-  const firstEstimate=rows.findIndex(r=>r.status==='estimate');
-  if(firstEstimate>=0){const boundary=left+pw*firstEstimate/rows.length;svg+=`<line x1="${boundary}" x2="${boundary}" y1="${top}" y2="${top+ph}" stroke="#9badc8" stroke-dasharray="3 4"/>`;}
   const bw=Math.min(32,pw/rows.length*.57);
-  bars.forEach((v,i)=>{if(!finite(v))return;const estimate=rows[i].status==='estimate';svg+=`<rect data-status="${estimate?'estimate':'actual'}" x="${x(i)-bw/2}" y="${Math.min(y(0,br),y(v,br))}" width="${bw}" height="${Math.abs(y(0,br)-y(v,br))}" rx="3" fill="${estimate?`url(#${pattern})`:'#3976ee'}"${estimate?' stroke="#3976ee" stroke-width=".8"':''}><title>${safe(rows[i].label)} ${safe(barName)} ${format(v,unit.digits)}${unit.label}</title></rect>`;});
-  // A segment touching an estimate is estimated. Missing rows always break it.
-  lines.forEach((v,i)=>{if(!finite(v))return;if(i&&finite(lines[i-1])){const estimate=rows[i].status==='estimate'||rows[i-1].status==='estimate';svg+=`<path data-status="${estimate?'estimate':'actual'}" d="M${x(i-1)} ${y(lines[i-1],lr)}L${x(i)} ${y(v,lr)}" fill="none" stroke="#d57516" stroke-width="2.4"${estimate?' stroke-dasharray="5 4"':''}/>`;}svg+=`<circle cx="${x(i)}" cy="${y(v,lr)}" r="3.2" fill="${rows[i].status==='estimate'?'#fff':'#d57516'}" stroke="#d57516" stroke-width="1.5"><title>${safe(rows[i].label+' '+lineName)} ${format(v,1)}${safe(lineUnit)}</title></circle>`;});
+  bars.forEach((v,i)=>{if(!finite(v))return;svg+=`<rect data-status="actual" x="${x(i)-bw/2}" y="${Math.min(y(0,br),y(v,br))}" width="${bw}" height="${Math.abs(y(0,br)-y(v,br))}" rx="3" fill="#3976ee"><title>${safe(rows[i].label)} ${safe(barName)} ${format(v,unit.digits)}${unit.label}</title></rect>`;});
+  // Missing observations always break the line.
+  lines.forEach((v,i)=>{if(!finite(v))return;if(i&&finite(lines[i-1])){svg+=`<path data-status="actual" d="M${x(i-1)} ${y(lines[i-1],lr)}L${x(i)} ${y(v,lr)}" fill="none" stroke="#d57516" stroke-width="2.4"/>`;}svg+=`<circle cx="${x(i)}" cy="${y(v,lr)}" r="3.2" fill="#d57516" stroke="#d57516" stroke-width="1.5"><title>${safe(rows[i].label+' '+lineName)} ${format(v,1)}${safe(lineUnit)}</title></circle>`;});
   rows.forEach((r,i)=>svg+=text(x(i),h-10,r.label,'middle'));
   return svg+'</svg>';
 }

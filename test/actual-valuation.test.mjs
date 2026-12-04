@@ -1,6 +1,48 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {actualValuation} from '../src/actual-valuation.mjs';
+test('PBR stays available for loss-making companies and never reuses an older positive denominator',()=>{
+  const b={financials:[annual(2024,100,{bps:1000}),annual(2025,-20,{bps:1200})],
+    prices:[price('2025-06-30',1800),price('2026-06-30',2400)]};
+  const r=actualValuation(b);
+  assert.equal(r.valuation.per,null);assert.equal(r.valuation.pbr,2);
+  assert.equal(r.perBand.status,'unavailable');assert.equal(r.pbrBand.status,'ok');
+  assert.equal(r.pbrBand.points[0].ratio,1.5);
+  b.financials[1].bps=-1;
+  assert.equal(actualValuation(b).valuation.pbr,null);
+  b.financials[1].bps=null;
+  assert.equal(actualValuation(b).valuation.pbr,null);
+});
+
+test('historical position uses only valid prior observations and needs at least twelve months',()=>{
+  const prices=Array.from({length:12},(_,i)=>price('2025-'+String(i+1).padStart(2,'0')+'-28',(i+1)*100));
+  const r=actualValuation({financials:[annual(2025,100,{bps:1000})],prices,quote:{price:650,asOf:'2026-01-05'}});
+  assert.equal(r.perBand.percentile,50);assert.equal(r.pbrBand.percentile,50);
+  assert.equal(r.perBand.sampleCount,12);
+  assert.equal(r.valuation.pbr,.65);
+  assert.equal(actualValuation({financials:[annual(2025,100,{bps:1000})],prices:prices.slice(1),quote:{price:650,asOf:'2026-01-05'}}).perBand.percentile,null);
+});
+
+test('current year missing annual data is a gap instead of carrying arbitrary old EPS forward',()=>{
+  const r=actualValuation({financials:[annual(2021,100,{bps:1000})],prices:[price('2026-07-31',1500)]});
+  assert.equal(r.perBand.points[0].ratio,null);
+  assert.equal(r.pbrBand.points[0].ratio,null);
+});
+
+test('BPS adjustment mismatches are checked independently of EPS',()=>{
+  const r=actualValuation({financials:[annual(2025,100,{epsShareBasis:'adjusted',bps:1000,bpsShareBasis:'raw'})],
+    prices:[price('2026-01-30',1500,{priceBasis:'adjusted'})]});
+  assert.equal(r.valuation.per,15);assert.equal(r.valuation.pbr,null);
+});
+
+test('an explicitly labelled valuation basis never mixes consolidated and separate annual denominators',()=>{
+  const r=actualValuation({company:{basis:'CFS'},valuationBasis:'OFS',
+    valuationActuals:[annual(2025,100,{bps:1000,basis:'OFS'}),annual(2025,200,{bps:9000,basis:'CFS'})],
+    prices:[price('2026-01-30',1500)]});
+  assert.equal(r.valuation.per,15);assert.equal(r.valuation.pbr,1.5);
+  assert.equal(r.perBand.basis,'OFS');assert.equal(r.pbrBand.basis,'OFS');
+});
+
 
 const annual = (year,eps,extra={}) => ({year,eps,status:'actual',frequency:'annual',currency:'KRW',basis:'CFS',fiscalMonth:12,periodEnd:`${year}-12-31`,...extra});
 const price = (date,close,extra={}) => ({date,close,...extra});
@@ -25,10 +67,10 @@ test('forecasts never become actual EPS and loss years remain gaps without using
   assert.ok(result.perBand.points.every(row=>row.values.every(value=>value===null)));
 });
 
-test('older missing years are gaps and prices are clipped to a five-year window',()=>{
+test('older missing years are gaps and prices start in January 2021',()=>{
   const result = actualValuation({financials:[annual(2020,80),annual(2022,100),annual(2025,200)],prices:[price('2020-12-01',500),price('2021-01-04',700),price('2022-01-04',800),price('2023-01-04',900),price('2026-12-02',2000)]},{asOf:'2026-12-02'});
-  assert.deepEqual(result.perBand.points.map(row=>row.date),['2022-01-04','2023-01-04','2026-12-02']);
-  assert.deepEqual(result.perBand.points[1].values,[null,null,null,null,null]);
+  assert.deepEqual(result.perBand.points.map(row=>row.date),['2021-01-04','2022-01-04','2023-01-04','2026-12-02']);
+  assert.deepEqual(result.perBand.points[2].values,[null,null,null,null,null]);
 });
 
 test('daily close replaces a stale or missing quote, never a zero price',()=>{
@@ -57,11 +99,11 @@ test('matched adjusted inputs are marked verified while foreign currency and wro
   assert.equal(result.perBand.adjustmentVerified,true);
 });
 
-test('non-December current annual PER is allowed but calendar-year band mapping is withheld',()=>{
+test('non-December years use the actual fiscal year end month',()=>{
   const result=actualValuation({financials:[annual(2025,100,{fiscalMonth:3,periodEnd:'2025-03-31'})],prices:[price('2026-01-05',1200)]});
   assert.equal(result.valuation.per,12);
-  assert.equal(result.perBand.status,'unavailable');
-  assert.match(result.perBand.reason,/12월 결산/);
+  assert.equal(result.perBand.status,'ok');
+  assert.equal(result.perBand.points[0].year,2025);
 });
 
 test('ambiguous duplicate EPS and price observations are never selected by input order',()=>{

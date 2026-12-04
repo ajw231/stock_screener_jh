@@ -12,19 +12,28 @@ export const universe = read('market-universe', { complete:false, companies:refe
 const financials = read('market-financials', { bundles:{} });
 const quotes = read('market-quotes', { quotes:{} });
 const publicMarket = read('market-public', { bundles:{} });
-const consensusMarket = read('market-consensus', { bundles:{},ledger:{} });
+const actualMarket = read('market-actuals', { bundles:{},ledger:{} });
 const reportDetails = read('market-details', { bundles:{} });
 const actualEps = read('market-eps', { bundles:{} });
-const historicalForwardPer = read('market-forward-per', { bundles:{} });
 export const refreshStatus = read('refresh-status', {status:'not_configured',lastSuccessfulAt:null,sources:{}});
-const consensusStatus = read('consensus-status', null);
-if (consensusStatus) refreshStatus.sources = {...refreshStatus.sources, consensus:consensusStatus};
+delete refreshStatus.sources?.consensus;
+const actualStatus = read('actuals-status', null);
+if (actualStatus) refreshStatus.sources = {...refreshStatus.sources, actuals:actualStatus};
+if (actualStatus?.schedule) {
+  refreshStatus.schedule=actualStatus.schedule;
+  refreshStatus.execution=actualStatus.execution;
+}
+refreshStatus.limitations=(refreshStatus.limitations || []).filter(text=>!/(전망|추정|컨센서스)/.test(text));
+if (actualStatus?.lastSuccessfulAt && (!refreshStatus.lastSuccessfulAt || actualStatus.lastSuccessfulAt>refreshStatus.lastSuccessfulAt)) {
+  refreshStatus.lastSuccessfulAt=actualStatus.lastSuccessfulAt;
+  refreshStatus.lastAttemptAt=actualStatus.observedAt;
+  refreshStatus.status=actualStatus.status;
+}
 export const companies = universe.companies.map(company => ({ ...references.find(row=>row.ticker===company.ticker), ...company,
   simpleSector:simpleSector(company),
   basis:financials.bundles[company.ticker]?.basis || references.find(row=>row.ticker===company.ticker)?.basis || null }));
 const hasFlows = row => ['revenue','operatingProfit','netIncome'].some(key=>finite(row[key]));
 export const financialsAvailable = bundle => (bundle?.financials || []).some(hasFlows);
-const noForecasts = () => ({ provider:null,label:'추정 자료 미확보',sourceKind:'broker_estimate',status:'not_connected',rows:[] });
 
 function listingProfile(company) {
   return {
@@ -49,18 +58,48 @@ export function companySnapshot(company, store, details = {}) {
     issues:[...(reference?.issues || []),...(bulk.issues || [])],
     sources:[financials.source,...(reference?.sources || [])].filter(Boolean)
   } : reference || stored || {});
-  const basis = collected?.company?.basis || collected?.financials?.[0]?.basis || bulk?.basis || data.company?.basis || company.basis;
-  const quote = web.quote || collected?.quote || quotes.quotes[company.ticker] || data.quote || null;
+  const basis = collected?.company?.basis || collected?.financials?.[0]?.basis || bulk?.basis || data.company?.basis || company.basis || actualMarket.bundles[company.ticker]?.annual?.at(-1)?.basis || null;
+  let quote = web.quote || collected?.quote || quotes.quotes[company.ticker] || data.quote || null;
+  const supplemental = collected ? {} : actualMarket.bundles[company.ticker] || {};
+  if (supplemental.quote && (!quote?.asOf || supplemental.quote.asOf>=quote.asOf)) quote=supplemental.quote;
+  const prices = collected?.prices || supplemental.prices || web.prices || [];
+  const latestPrice = prices.at(-1);
+  if (latestPrice && (!finite(quote?.price) || !quote?.asOf || latestPrice.date > quote.asOf)) {
+    quote={...quote,marketCapAsOf:quote?.marketCapAsOf || quote?.asOf || null,marketCapObservedAt:quote?.marketCapObservedAt || quote?.observedAt || null,
+      price:latestPrice.close,asOf:latestPrice.date,observedAt:actualMarket.observedAt || null,priceBasis:latestPrice.priceBasis,source:supplemental.source || web.source};
+  }
   const epsRows = collected ? [] : [...(actualEps.bundles[company.ticker]?.annual || []).map(row=>({...row,bulkEps:true})),...(web.financials || [])];
-  const records = (data.financials || []).map(row=>{
+  const records = (data.financials || []).filter(row=>row.status==='actual').map(row=>{
     if(row.frequency!=='annual' || Object.hasOwn(row,'eps'))return row;
     const supplement = epsRows.find(item=>item.year===row.year && item.basis===row.basis && item.currency===row.currency && finite(item.eps)
       && (!item.periodEnd || item.periodEnd===row.periodEnd)
       && (!item.bulkEps || (item.epsSource?.reportEnd || item.source?.reportEnd)===(row.componentSources?.PL?.reportEnd || row.source?.reportEnd)));
     return supplement ? {...row,eps:supplement.eps,epsSource:supplement.epsSource || supplement.source,epsShareBasis:supplement.epsShareBasis || supplement.shareBasis || 'reported',epsObservedAt:supplement.observedAt || supplement.asOf} : row;
   });
-  const fastForecast = collected ? null : consensusMarket.bundles[company.ticker]?.forecasts;
-  const forecasts = [web.forecasts,fastForecast].filter(Boolean).sort((a,b)=>String(b.observedAt || '').localeCompare(String(a.observedAt || '')))[0] || data.forecasts || noForecasts();
+  const publicActuals = (supplemental.annual || []).filter(row=>row.status==='actual' && (!basis || row.basis===basis));
+  for (const row of publicActuals) {
+    const existing=records.find(item=>item.frequency==='annual' && item.periodEnd===row.periodEnd && item.basis===row.basis);
+    if (!existing) records.push({...row});
+    else {
+      // Preserve DART figures. Fill only absent metrics, with their own source.
+      for(const key of ['revenue','operatingProfit','netIncome','netIncomeParent','assets','liabilities','equity','eps','bps'])
+        if(!finite(existing[key]) && finite(row[key])) {existing[key]=row[key];existing[`${key}Source`]=row.source;}
+    }
+  }
+  // Financial statements keep their DART basis. Valuation may use a complete
+  // public annual series on a different explicitly labelled basis, never a mix.
+  const valuationBasis=(supplemental.annual || []).filter(row=>row.status==='actual' && ['CFS','OFS'].includes(row.basis))
+    .toSorted((a,b)=>a.periodEnd.localeCompare(b.periodEnd)).at(-1)?.basis || basis;
+  const valuationPublic=(supplemental.annual || []).filter(row=>row.status==='actual' && row.basis===valuationBasis);
+  const valuationActuals=records.filter(row=>row.frequency==='annual' && (!valuationBasis || row.basis===valuationBasis)).map(row=>{
+    const item=valuationPublic.find(item=>item.periodEnd===row.periodEnd && item.basis===row.basis);
+    return item ? {...row,eps:finite(item.eps)?item.eps:row.eps,bps:finite(item.bps)?item.bps:row.bps,
+      epsSource:finite(item.eps)?item.source:row.epsSource,bpsSource:finite(item.bps)?item.source:row.bpsSource,
+      epsShareBasis:finite(item.eps)?item.shareBasis:row.epsShareBasis,bpsShareBasis:finite(item.bps)?item.shareBasis:row.bpsShareBasis} : row;
+  });
+  for (const row of valuationPublic)
+    if (!valuationActuals.some(item=>item.periodEnd===row.periodEnd && item.basis===row.basis)) valuationActuals.push({...row});
+  valuationActuals.sort((a,b)=>a.periodEnd.localeCompare(b.periodEnd));
   // Stored bundles are an independent snapshot, just as for web quotes above.
   // A later file refresh must not mix business details into that snapshot.
   const report = collected ? {} : reportDetails.bundles[company.ticker] || {};
@@ -68,18 +107,17 @@ export function companySnapshot(company, store, details = {}) {
     ...data, company:{...company,basis}, mode:'live',capturedAt:data.capturedAt || null,refresh:refreshStatus,
     quote,
     sources:[...(data.sources || []),...(quote?.source && !(data.sources || []).some(source=>source.url===quote.source.url) ? [quote.source] : [])],
-    financials:records,forecasts,consensus:forecasts?.sourceKind==='market_consensus' ? forecasts : data.consensus || null,
-    prices:web.prices || [],priceBasis:web.priceBasis || null,corporateActions:web.corporateActions || [],
-    historicalForwardPer:collected?.historicalForwardPer || historicalForwardPer.bundles[company.ticker] || null,
+    financials:records,valuationActuals,valuationBasis,
+    prices,priceBasis:web.priceBasis || null,corporateActions:collected?.corporateActions || web.corporateActions || [],
     publicSource:{label:'네이버 증권',url:`https://stock.naver.com/domestic/stock/${company.ticker}/info`},
     publicCollection:{status:web.status || 'not_collected',components:web.componentStatus || {},errors:web.componentErrors || []},
-    consensusCollection:collected ? null : consensusMarket.ledger[company.ticker] || null,
+    actualsCollection:collected ? null : actualMarket.ledger[company.ticker] || null,
     profile:report.profile || data.profile || details[company.ticker]?.profile || web.profile || listingProfile(company),
     revenueMix:report.revenueMix || data.revenueMix || details[company.ticker]?.revenueMix || null,
     businessCollection:{components:report.components || {profile:{status:'not_collected'},revenueMix:{status:'not_collected'}},
       attemptedAt:report.attemptedAt || null,latestReport:report.latestReport || null,period:report.period || null},
     revenueDisclosures:report.disclosures || [],
-    issues:[...(data.issues || []).filter(issue=>!web.forecasts || !issue.startsWith('보조 전망은')), ...(!data.financials?.length ? ['공시 일괄 자료에서 지원되는 원화 재무제표를 확보하지 못했습니다. 신규 상장·외화 보고 기업 등은 개별 공시 확인이 필요합니다.'] : [])]
+    issues:[...(data.issues || []).filter(issue=>!/(전망|추정|컨센서스|선행|consensus|forecast)/i.test(issue)), ...(!records.length ? ['지원되는 원화 재무제표를 확보하지 못했습니다. 신규 상장·외화 보고 기업 등은 개별 공시 확인이 필요합니다.'] : [])]
   };
   return dashboard(result,store.history('live',company.ticker));
 }
@@ -95,8 +133,10 @@ export function screenRow(snapshot) {
     opm:latest?.opm ?? null,revenueYoy:latest?.revenueYoy ?? null,operatingYoy:growth(latest?.operatingProfit,previous?.operatingProfit).value,
     operatingGrowthStatus:growth(latest?.operatingProfit,previous?.operatingProfit).status,
     marketCap:snapshot.quote?.marketCap ?? null,quoteAsOf:snapshot.quote?.asOf || null,quoteObservedAt:snapshot.quote?.observedAt || null,
-    per:snapshot.valuation?.per ?? null,pbr:null,valuationBasis:snapshot.valuation?.per!=null ? 'annual_actual' : null,valuationYear:snapshot.valuation?.year ?? null,financialsAvailable:financialsAvailable(snapshot),
-    consensusAvailable:!!snapshot.forecasts?.rows?.some(row=>row.status==='estimate') || !!snapshot.consensus?.rows?.length,profileAvailable:!!snapshot.profile && snapshot.profile.sourceKind!=='listing_metadata',
+    per:snapshot.valuation?.per ?? null,pbr:snapshot.valuation?.pbr ?? null,valuationBasis:'annual_actual',valuationYear:snapshot.valuation?.year ?? null,financialsAvailable:financialsAvailable(snapshot),
+    perPercentile:snapshot.perBand?.percentile ?? null,pbrPercentile:snapshot.pbrBand?.percentile ?? null,
+    perHistoryAvailable:snapshot.perBand?.status==='ok',pbrHistoryAvailable:snapshot.pbrBand?.status==='ok',
+    profileAvailable:!!snapshot.profile && snapshot.profile.sourceKind!=='listing_metadata',
     revenueMixAvailable:revenueComposition(snapshot).status==='ok',financialsAsOf:snapshot.checkedAt || null};
 }
 

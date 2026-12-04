@@ -18,20 +18,15 @@ export function makeDemo(company) {
   const financials=[];
   for(let y=2021;y<=2025;y++) financials.push(record(y));
   for(let y=2022;y<=2026;y++) for(let q=1;q<=4;q++) if(y<2026||q<=3)financials.push(record(y,q));
-  const rows=[];
-  for(let year=2025;year<=2028;year++) {const r=record(year);rows.push({...r,status:year===2025?'actual':'estimate',eps:Math.round(3100*Math.pow(1.18,year-2025)),bps:Math.round(33000*Math.pow(1.14,year-2025))});}
   const price=[65400,39200,28700][index];
   for(const row of financials){
     const month=row.quarter ? row.quarter*3 : 12;
     row.status='actual';row.fiscalMonth=12;
     row.periodEnd=`${row.year}-${String(month).padStart(2,'0')}-${new Date(Date.UTC(row.year,month,0)).getUTCDate()}`;
-    if(row.frequency==='annual'){row.eps=Math.round(row.netIncomeParent/1e7);row.epsShareBasis='synthetic_fixed';}
+    if(row.frequency==='annual'){row.eps=Math.round(row.netIncomeParent/1e7);row.epsShareBasis='synthetic_fixed';row.bps=Math.round(row.equity/1e7);row.bpsShareBasis='synthetic_fixed';}
   }
-  const prices=Array.from({length:24},(_,i)=>({date:`${2025+Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}-01`,close:Math.round(price*(.75+.25*i/23+.03*Math.sin(i))),priceBasis:'synthetic_fixed'}));
-  const forecasts={provider:'synthetic',sourceKind:'demo',label:'가상 추정치 · 실제 컨센서스 아님',asOf:'2026-12-01',status:'demo',rows,forward12m:{method:'provider_12m',provider:'synthetic',sourceKind:'demo',asOf:'2026-12-01',shareBasis:'synthetic_fixed',eps:price/[15.2,22.6,10.4][index],bps:price/[1.8,3.6,1.2][index]}};
+  const prices=Array.from({length:72},(_,i)=>({date:`${2021+Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}-01`,close:Math.round(price*(.75+.25*i/71+.03*Math.sin(i))),priceBasis:'synthetic_fixed'}));
   const history=[];
-  for(let i=0;i<24;i++) {const y=2025+Math.floor(i/12),m=i%12+1;history.push({asOf:`${y}-${String(m).padStart(2,'0')}-01`,per:[18,28,12][index]-i*.12+Math.sin(i*.8)*1.6,pbr:[2.2,4.3,1.4][index]-i*.018+Math.sin(i*.8)*.14,provider:'synthetic',sourceKind:'demo',status:'ok'});}
-  history[history.length-1]={...history.at(-1),per:price/forecasts.forward12m.eps,pbr:price/forecasts.forward12m.bps};
   const profiles = [
     {headline:'메모리와 전자부품을 공급하는 가상 반도체 기업',summary:'서버·모바일용 메모리와 산업용 전자부품을 개발·생산하는 기업을 가정했습니다. 기업 개요와 매출 구성을 살펴보기 위한 화면 샘플입니다.',businessModel:'고객사에 메모리와 전자부품을 공급해 제품 매출이 발생하는 구조를 가정했습니다.',businesses:[{name:'메모리',description:'서버·모바일용 메모리 제품'},{name:'전자부품',description:'산업용 전자부품 및 모듈'},{name:'기타',description:'기타 제품 및 서비스'}]},
     {headline:'전문의약품과 기술이전 사업을 하는 가상 바이오 기업',summary:'자체 개발 의약품을 판매하고 파트너사와 기술이전 계약을 맺는 기업을 가정했습니다. 모든 제품과 사업 설명은 예시입니다.',businessModel:'의약품 판매와 기술이전 수익, 원료 공급으로 매출이 발생하는 구조를 가정했습니다.',businesses:[{name:'의약품 판매',description:'주요 전문의약품 직접판매'},{name:'기술이전',description:'계약금·마일스톤·로열티'},{name:'원료 공급',description:'파트너사에 원료의약품 공급'}]},
@@ -46,5 +41,5 @@ export function makeDemo(company) {
   const shares=[[.64,.25,.11],[.82,.13,.05],[.76,.18,.06]][index],totalRevenue=record(2026,3).revenue;
   const amounts=shares.map(share=>Math.round(totalRevenue*share));amounts[amounts.length-1]=totalRevenue-amounts.slice(0,-1).reduce((a,b)=>a+b,0);
   const revenueMix={status:'demo',year:2026,quarter:3,period:'2026Q3',periodType:'quarter',basis:'CFS',currency:'KRW',dimension:'사업별',measure:'externalRevenue',totalRevenue,segments:profile.businesses.map((business,i)=>({name:business.name,revenue:amounts[i]})),sourceLabel:'화면 확인용 가상 매출 구성',checkedAt:'2026-12-01',note:'가상 수치 · 3분기 단독 매출 기준'};
-  return {bundle:{company,profile,revenueMix,prices,priceBasis:'synthetic_fixed',mode:'demo',capturedAt:'2026-12-01T00:00:00.000Z',quote:{price,marketCap:price*1e8,asOf:'2026-12-01',shareBasis:'synthetic_fixed',provider:'synthetic'},financials,forecasts,issues:[]},history};
+  return {bundle:{company,profile,revenueMix,prices,priceBasis:'synthetic_fixed',mode:'demo',capturedAt:'2026-12-01T00:00:00.000Z',quote:{price,marketCap:price*1e8,asOf:'2026-12-01',shareBasis:'synthetic_fixed',provider:'synthetic'},financials,issues:[]},history};
 }

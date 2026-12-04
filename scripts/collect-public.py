@@ -1,6 +1,6 @@
 """Bounded all-company collection with independent provider checkpoints.
 
-Naver needs no key; business details reuse DART_API_KEY. Never guesses estimates.
+Naver needs no key; business details reuse DART_API_KEY. Collects reported business information.
 The workflow commits files after each batch, not after a multi-hour full crawl.
 """
 import argparse
@@ -18,8 +18,7 @@ def coverage(root):
     universe = _read(root / 'config/market-universe.json', {}).get('companies', [])
     bundles = _read(root / 'config/market-public.json', {}).get('bundles', {})
     counts = dict(expectedCompanies=len(universe), loadedCompanies=0, quotesLoaded=0,
-                  pricesLoaded=0, forecastsLoaded=0, epsForecastsLoaded=0,
-                  bpsForecastsLoaded=0, noForecastCoverage=0, partialCompanies=0)
+                  pricesLoaded=0, actualsLoaded=0, partialCompanies=0)
     for company in universe:
         bundle = bundles.get(company['ticker'])
         if not bundle:
@@ -27,12 +26,7 @@ def coverage(root):
         counts['loadedCompanies'] += 1
         counts['quotesLoaded'] += bool(bundle.get('quote', {}).get('price'))
         counts['pricesLoaded'] += bool(bundle.get('prices'))
-        forecast = bundle.get('forecasts') or {}
-        rows = [r for r in forecast.get('rows', []) if r.get('status') == 'estimate']
-        counts['forecastsLoaded'] += bool(rows)
-        counts['epsForecastsLoaded'] += any(isinstance(r.get('eps'), (int, float)) and r['eps'] > 0 for r in rows)
-        counts['bpsForecastsLoaded'] += any(isinstance(r.get('bps'), (int, float)) and r['bps'] > 0 for r in rows)
-        counts['noForecastCoverage'] += forecast.get('status') == 'no_coverage'
+        counts['actualsLoaded'] += bool(bundle.get('financials'))
         counts['partialCompanies'] += bundle.get('status') == 'partial'
     counts['notCollectedCompanies'] = counts['expectedCompanies'] - counts['loadedCompanies']
     details = _read(root / 'config/market-details.json', {}).get('bundles', {})

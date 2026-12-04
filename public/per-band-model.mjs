@@ -1,48 +1,45 @@
 import { niceScale } from './chart-model.mjs';
-// Price curves use actual annual EPS. The calculation is a retrospective view,
-// not historical analyst estimates or a point-in-time trading backtest.
-export function renderPerBand(band) {
-  const numeric = value => typeof value === 'number' && Number.isFinite(value);
-  const safe = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
-  const estimate=band?.method==='annual_estimate', metric=band?.metric || 'eps';
-  const label=estimate?`예상 ${metric==='bps'?'PBR':'PER'} 밴드`:'실적 기준 PER 밴드';
-  const emptyBand = reason => `<div class="empty"><strong>${label}</strong><span>${safe(reason || '연간 EPS와 주가가 확보되면 표시합니다.')}</span></div>`;
-  if (band?.status !== 'ok' || !['annual_actual','annual_estimate'].includes(band.method)) return emptyBand(band?.reason);
-  const multiples = (band.multiples || []).filter(value=>numeric(value) && value>0);
-  const rows = (band.points || []).filter(row=>/^\d{4}-\d{2}-\d{2}$/.test(row.date || '') && Number.isFinite(Date.parse(row.date))).sort((a,b)=>a.date.localeCompare(b.date));
-  if (!rows.length || !multiples.length) return emptyBand();
-  const colors = ['#14a6a0','#3976ee','#7657d5','#df8a19','#e45f81'];
-  const bandValue = (row,index) => numeric(row[metric]) && row[metric]>0 && numeric(row.values?.[index]) && row.values[index]>0 ? row.values[index] : null;
-  const series = multiples.map((multiple,index)=>({label:`${multiple}배`,color:colors[index%colors.length],kind:'band',values:rows.map(row=>bandValue(row,index))}));
-  series.push({label:estimate?'현재 주가 기준선':'주가',color:'#172d4f',kind:'price',values:rows.map(row=>estimate?(numeric(band.currentPrice)&&band.currentPrice>0?band.currentPrice:null):(numeric(row.price)&&row.price>0?row.price:null))});
-  const numbers = series.flatMap(item=>item.values).filter(numeric);
-  if (!numbers.length || !series.some(item=>item.kind==='band' && item.values.some(numeric))) return emptyBand('양수인 연간 EPS가 있는 구간에서만 밴드를 표시합니다.');
-  const width=640,height=270,left=66,right=15,top=22,bottom=30;
-  const plotWidth=width-left-right,plotHeight=height-top-bottom;
-  const axis=niceScale(numbers,{minimumStep:10}), maximum=axis.max;
-  const first=Date.parse(rows[0].date),last=Date.parse(rows.at(-1).date);
-  const x=index=>first===last?left+plotWidth/2:left+(Date.parse(rows[index].date)-first)/(last-first)*plotWidth;
-  const y=value=>top+plotHeight-value/maximum*plotHeight;
-  const format=value=>value.toLocaleString('ko-KR',{maximumFractionDigits:0});
-  let svg=`<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${label}"><title>${safe(estimate?band.note:'해당 연도 실제 EPS에 배수를 곱한 참고 가격과 주가. 적자·EPS 누락 구간은 밴드가 끊깁니다.')}</title>`;
-  svg+=`<text x="${left}" y="13" text-anchor="start">원</text>`;
-  for(const value of axis.ticks){
-    const position=y(value);
-    svg+=`<line x1="${left}" x2="${width-right}" y1="${position}" y2="${position}" stroke="#e9eef1"/><text x="${left-9}" y="${position+4}" text-anchor="end">${format(value)}</text>`;
+const finite=value=>typeof value==='number' && Number.isFinite(value);
+const safe=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=value=>value.toLocaleString('ko-KR',{maximumFractionDigits:2});
+
+export function renderPerBand(band,{view='ratio'}={}) {
+  const metric=band?.metric==='bps'?'bps':'eps',name=metric==='bps'?'PBR':'PER';
+  if(band?.status!=='ok' || band.method!=='annual_actual')return '<div class="empty"><strong>실적 기준 '+name+' 자료 없음</strong><span>'+safe(band?.reason || '실제 주당지표와 주가를 확인하는 중입니다.')+'</span></div>';
+  const rows=(band.points||[]).filter(row=>/^\d{4}-\d{2}-\d{2}$/.test(row.date)&&Number.isFinite(Date.parse(row.date))).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!rows.length)return '';
+  const ratio=view!=='band',colors=['#91a5ba','#6b9fbe','#3275ad','#b78949','#ad6573'];
+  const valid=row=>finite(row[metric])&&row[metric]>0;
+  const series=ratio ? [{label:name,color:metric==='bps'?'#158478':'#246ab5',values:rows.map(r=>valid(r)?r.ratio:null)}] :
+    [...(band.multiples||[]).map((m,i)=>({label:num(m)+'배',color:colors[i%5],values:rows.map(r=>valid(r)?r.values?.[i]:null)})),
+      {label:'주가',color:'#172b45',values:rows.map(r=>r.price)}];
+  const values=series.flatMap(s=>s.values).filter(finite);
+  if(ratio&&finite(band.current))values.push(band.current);
+  if(!values.length)return '';
+  const axis=niceScale(values,{minimumStep:ratio?.01:10});
+  const w=660,h=280,l=65,r=22,t=20,b=32,pw=w-l-r,ph=h-t-b;
+  const start=Date.parse(band.from||'2021-01-01'),end=Math.max(Date.parse(band.to||rows.at(-1).date),start+86400000);
+  const x=date=>l+(Date.parse(date)-start)/(end-start)*pw,y=value=>t+ph-(value-axis.min)/(axis.max-axis.min)*ph;
+  let svg='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="2021년부터 실적 기준 '+name+' '+(ratio?'배수 추이':'가격 밴드')+'"><title>'+safe(band.note)+'</title><text x="'+l+'" y="12">'+(ratio?'배':'원')+'</text>';
+  for(const tick of axis.ticks)svg+='<line x1="'+l+'" x2="'+(w-r)+'" y1="'+y(tick)+'" y2="'+y(tick)+'" stroke="#e7ebef"/><text x="'+(l-9)+'" y="'+(y(tick)+4)+'" text-anchor="end">'+num(tick)+'</text>';
+  for(let year=2021;year<=Number((band.to||rows.at(-1).date).slice(0,4));year++){
+    const date=year+'-01-01';if(Date.parse(date)>end)continue;
+    svg+='<text x="'+x(date)+'" y="'+(h-8)+'" text-anchor="middle">'+year+'</text>';
   }
-  for(const item of series){
-    let segment=[];
-    const flush=()=>{
-      if(segment.length>1) svg+=`<polyline data-series="${safe(item.label)}" class="per-band-line ${item.kind}" points="${segment.join(' ')}" fill="none" stroke="${item.color}" stroke-width="${item.kind==='price'?2.8:1.8}"${estimate&&item.kind==='band'?' stroke-dasharray="6 4"':''}/>`;
-      if(segment.length===1){const [cx,cy]=segment[0].split(',');svg+=`<circle data-series="${safe(item.label)}" cx="${cx}" cy="${cy}" r="2.3" fill="${item.color}"/>`;}
-      segment=[];
-    };
-    item.values.forEach((value,index)=>{if(numeric(value))segment.push(`${x(index)},${y(value)}`);else flush();});
-    flush();
+  for(const seriesRow of series){
+    let segment=[],last=null;
+    const flush=()=>{if(segment.length>1)svg+='<polyline data-series="'+safe(seriesRow.label)+'" fill="none" stroke="'+seriesRow.color+'" stroke-width="'+(ratio||seriesRow.label==='주가'?2.6:1.3)+'" points="'+segment.join(' ')+'"/>';segment=[];};
+    seriesRow.values.forEach((value,i)=>{
+      if(!finite(value)){flush();last=null;return;}
+      if(last!==null && Date.parse(rows[i].date)-Date.parse(last)>70*86400000)flush();
+      segment.push(x(rows[i].date)+','+y(value));last=rows[i].date;
+      svg+='<circle cx="'+x(rows[i].date)+'" cy="'+y(value)+'" r="'+(ratio?2:1.2)+'" fill="'+seriesRow.color+'"><title>'+safe(rows[i].date)+' · '+safe(seriesRow.label)+' '+num(value)+(ratio?'배':'원')+' · '+(rows[i].year||'')+'년 실제 '+metric.toUpperCase()+'</title></circle>';
+    });flush();
   }
-  const labels=[...new Set([0,...rows.map((row,index)=>index&&row.date.slice(0,4)!==rows[index-1].date.slice(0,4)?index:null).filter(index=>index!==null),rows.length-1])];
-  const shown=labels.filter((index,position)=>position===0 || position===labels.length-1 || x(index)-x(labels[position-1])>50);
-  for(const index of shown)svg+=`<text x="${x(index)}" y="${height-8}" text-anchor="middle">${safe(estimate?rows[index].year+'E':rows[index].date.slice(2,7))}</text>`;
+  if(ratio&&finite(band.current)&&band.asOf){
+    svg+='<circle cx="'+x(band.asOf)+'" cy="'+y(band.current)+'" r="4" fill="'+series[0].color+'" stroke="white" stroke-width="1.5"><title>현재 '+num(band.current)+'배 · '+safe(band.asOf)+'</title></circle>';
+  }
   svg+='</svg>';
-  return svg+`<div class="per-band-legend">${series.filter(item=>item.values.some(numeric)).map((item,index)=>`<span><i style="background:${item.color}"></i>${safe(item.label)}</span>`).join('')}</div>`;
+  return '<div class="valuation-canvas">'+svg+'</div>'+(ratio?'':'<div class="per-band-legend">'+series.map(s=>'<span><i style="background:'+s.color+'"></i>'+safe(s.label)+'</span>').join('')+'</div>');
 }
+

@@ -5,6 +5,7 @@ import {formatSeoulTime,quoteTimeLabel,refreshSummary} from '../public/update-mo
 test('batched refresh shows four-hour schedule only when enabled',()=>{
   const schedule={enabled:true,intervalHours:4,time:'02:17',timezone:'Asia/Seoul'};
   assert.match(refreshSummary({schedule}).modeLabel,/4시간 간격/);
+  assert.match(refreshSummary({schedule:{...schedule,intervalHours:6,time:'03:37'}}).modeLabel,/6시간 간격 · 03:37 KST/);
   assert.doesNotMatch(refreshSummary({schedule:{...schedule,enabled:false}}).modeLabel,/4시간 간격/);
 });
 

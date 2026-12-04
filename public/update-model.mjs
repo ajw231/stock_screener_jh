@@ -23,12 +23,13 @@ export function refreshSummary(refresh,now = Date.now()) {
   const scheduled = data.schedule?.enabled === true;
   const time = /^\d{2}:\d{2}$/.test(data.schedule?.time || '') ? data.schedule.time : '02:17';
   const timezone = data.schedule?.timezone === 'Asia/Seoul' ? 'KST' : data.schedule?.timezone || 'KST';
-  const modeLabel = scheduled ? (data.schedule?.intervalHours === 4 ? `4시간 간격 · ${time} ${timezone} 기준` : `매일 ${time} ${timezone} 예약`) : successfulAt ? '수동 갱신 · 예약 꺼짐' : '자동 갱신 미설정';
+  const interval = data.schedule?.intervalHours;
+  const modeLabel = scheduled ? ([4,6].includes(interval) ? `${interval}시간 간격 · ${time} ${timezone} 기준` : `매일 ${time} ${timezone} 예약`) : successfulAt ? '수동 갱신 · 예약 꺼짐' : '자동 갱신 미설정';
   const resultLabel = data.status === 'partial' ? '일부 자료 갱신 실패 · 이전 자료 유지'
     : data.status === 'failed' ? '최근 갱신 실패 · 이전 자료 유지'
     : successfulAt ? '갱신 성공 기록 있음' : '갱신 성공 기록 없음 · 현재 자료의 자동 갱신 미연결';
   const sources = Object.entries(data.sources || {}).map(([key,source])=>({
-    key,label:({dart:'DART 실적',naver:'네이버 공개 자료',consensus:'네이버 연간 전망',kis:'기존 시세 자료'})[key] || key,
+    key,label:({dart:'DART 실적',naver:'네이버 공개 자료',actuals:'연간 실적·주가',kis:'기존 시세 자료'})[key] || key,
     status:({ok:'성공',complete:'성공',partial:'일부 성공 · 이전 자료 유지',failed:'실패 · 이전 자료 유지',not_configured:'미설정',not_collected:'첫 수집 전',skipped:'이번 실행 제외'})[source.status] || '상태 미확인',
     successfulAt:formatSeoulTime(source.lastSuccessfulAt),stale:isStale(source.lastSuccessfulAt)
   }));

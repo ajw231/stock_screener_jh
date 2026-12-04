@@ -142,7 +142,7 @@ def refresh_market(root, env, *, dart_refresh=None, naver_refresh=None, now=None
               'schedule': {'timezone': 'Asia/Seoul', 'time': '02:17', 'intervalHours': 4, 'enabled': env.get('AUTO_UPDATE_ENABLED') == 'true'},
               'sources': results,
               'limitations': ['기업 목록은 포함된 거래소 목록을 사용합니다.',
-                              '전망치는 네이버 공개 자료에 있는 연도만 표시합니다. 없으면 전망 미제공으로 표시합니다.',
+                              '확정 실적만 사용합니다.',
                               'PER 밴드는 연간 실제 EPS에 배수를 곱한 참고값이며 과거 선행 PER가 아닙니다.',
                               '무료 공개 페이지 변경·접속 제한 때는 기존 자료를 유지하고 원문 링크를 제공합니다.']}
     write_json(status_path, status)

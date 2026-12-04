@@ -49,32 +49,24 @@ class NaverParsingTests(unittest.TestCase):
         self.assertEqual(result['financials'][0]['revenue'], 100_000_000_000)
         self.assertEqual(result['financials'][0]['eps'], 12.5)
         self.assertEqual(result['financials'][0]['operatingProfit'], 0)
-        self.assertEqual(result['forecasts']['rows'][1]['operatingProfit'], -1_000_000_000)
-        self.assertEqual([row['year'] for row in result['forecasts']['rows']], [2025, 2026, 2027])
-        self.assertIsNone(result['forecasts']['rows'][2]['eps'])
-        self.assertIsNone(result['forecasts']['asOf'])
-        self.assertEqual(result['forecasts']['observedAt'], OBSERVED)
-        self.assertEqual(result['forecasts']['basis'], 'CFS')
-    def test_first_forecast_growth_has_actual_denominator_from_same_source_table(self):
-        result = M.parse_annual(annual(), '005930', '2026-12-02', OBSERVED)
-        rows = result['forecasts']['rows']
-        prior, current = rows[0], rows[1]
-        self.assertEqual(prior['status'], 'actual')
-        self.assertEqual(current['status'], 'estimate')
-        self.assertEqual(prior['year'], current['year'] - 1)
-        self.assertAlmostEqual((current['revenue'] / prior['revenue'] - 1) * 100, 20)
-        self.assertEqual(prior['source'], current['source'])
-        self.assertEqual(prior['observedAt'], current['observedAt'])
+        self.assertNotIn('forecasts',result)
+        self.assertIsNone(result['financials'][0]['asOf'])
+        self.assertEqual(result['financials'][0]['observedAt'],OBSERVED)
+        self.assertEqual(result['financials'][0]['basis'],'CFS')
+    def test_all_estimate_columns_are_discarded(self):
+        result=M.parse_annual(annual(),'005930','2026-12-02',OBSERVED)
+        self.assertEqual([r['year'] for r in result['financials']],[2025])
+        self.assertNotIn('forecasts',result)
     def test_unknown_accounting_basis_not_inferred(self):
         raw = annual()
         raw['financeInfo'].pop('description')
-        self.assertIsNone(M.parse_annual(raw, '005930', '2026-12-02', OBSERVED)['forecasts']['basis'])
+        self.assertIsNone(M.parse_annual(raw, '005930', '2026-12-02', OBSERVED)['financials'][0]['basis'])
     def test_absent_estimate_year_is_not_manufactured(self):
         raw = annual()
         raw['financeInfo']['trTitleList'] = raw['financeInfo']['trTitleList'][:1]
         result = M.parse_annual(raw, '005930', '2026-12-02', OBSERVED)
-        self.assertEqual(result['forecasts']['rows'], [])
-        self.assertEqual(result['forecasts']['status'], 'no_coverage')
+        self.assertNotIn('forecasts',result)
+        self.assertEqual(len(result['financials']),1)
     def test_period_requires_explicit_estimate_flag(self):
         for flag in (None, '', 'unknown'):
             raw = annual()
@@ -127,8 +119,8 @@ class NaverParsingTests(unittest.TestCase):
                 M.parse_market_cap(raw, '005930', OBSERVED)
     def test_history_month_end_observations_preserve_missing_months_and_unknown_adjustment(self):
         rows = M.parse_prices(prices(), '005930', '2026-12-02')
-        self.assertEqual([r['date'] for r in rows], ['2025-11-28', '2026-12-01'])
-        self.assertEqual(rows[0]['close'], 13)
+        self.assertEqual([r['date'] for r in rows], ['2021-01-04', '2025-11-28', '2026-12-01'])
+        self.assertEqual(rows[1]['close'], 13)
         self.assertEqual(rows[0]['priceBasis'], 'provider_unspecified')
     def test_history_rejects_html_wrong_ticker_malformed_or_duplicate_conflict(self):
         for raw in ('<html>Blocked</html>', prices('000660'), prices().replace('|13|100', '|oops|100'),
@@ -240,15 +232,16 @@ class NaverRefreshTests(unittest.TestCase):
         self.assertEqual(result['status'], 'ok')
         self.assertEqual(result['counts']['missingMarketCapCompanies'], 1)
         self.assertEqual(self.read()['bundles']['005930']['quote']['price'], 50000)
-    def test_component_failure_keeps_old_forecasts_while_refreshing_prices(self):
+    def test_component_failure_keeps_old_actuals_while_refreshing_prices(self):
         self.refresh(limit=1)
-        previous = self.read()['bundles']['005930']['forecasts']
+        previous = self.read()['bundles']['005930']['financials']
         def fetch(url):
             return {'unexpected': []} if '/finance/annual' in url else self.transport(url)
         result = self.refresh(limit=1, fetcher=fetch)
         self.assertEqual(result['status'], 'partial')
         current = self.read()['bundles']['005930']
-        self.assertEqual(current['forecasts'], previous)
+        self.assertEqual(current['financials'], previous)
+        self.assertNotIn('forecasts',current)
         self.assertEqual(current['quote']['price'], 50000)
         self.assertEqual(current['componentErrors'][0]['code'], 'financial_schema')
     def test_all_failure_preserves_file_and_cursor_and_redacts_raw_errors(self):

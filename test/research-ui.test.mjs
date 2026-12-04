@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {simpleSector,conciseProfile} from '../public/research-model.mjs';
-import {forwardHistory,renderForwardHistory} from '../public/forward-history-model.mjs';
 import {screenRows} from '../public/screener-model.mjs';
 
 test('simple industry groups classify business products without treating every chemical maker as a battery stock',()=>{
@@ -27,18 +26,3 @@ test('profiles remain concise and retain original evidence rather than inventing
   assert.equal(conciseProfile({company:{name:'빈 기업'}}).summary,'확인된 주요 제품 설명이 아직 없습니다.');
 });
 
-test('historical forward chart never substitutes annual forecasts or realised EPS and always starts January 2021',()=>{
-  const history=forwardHistory({forecasts:{rows:[{year:2026,eps:3000}]},perBand:{points:[{date:'2021-01-01',per:20}]}},'2026-12-04');
-  assert.equal(history.status,'unavailable');assert.equal(history.start,'2021-01-01');assert.equal(history.points.length,0);
-  const html=renderForwardHistory(history);assert.match(html,/2021/);assert.match(html,/원자료 미확보/);assert.doesNotMatch(html,/<polyline/);
-});
-
-test('historical forward observations reject future and conflicting values and do not bridge missing months',()=>{
-  const historicalForwardPer={basis:'12m_forward',pointInTime:true,source:{url:'https://example.org/original-series'},points:[
-    {date:'2021-01-01',per:10},{date:'2021-01-08',per:11},{date:'2021-05-01',per:14},
-    {date:'2021-05-08',per:0},{date:'2021-05-15',per:15},{date:'2021-05-15',per:18},{date:'2027-01-01',per:20}]};
-  const history=forwardHistory({historicalForwardPer},'2026-12-04');
-  assert.equal(history.points.length,5);assert.equal(history.points.at(-1).per,null);
-  assert.equal((renderForwardHistory(history).match(/<polyline/g)||[]).length,1);
-  assert.equal(forwardHistory({historicalForwardPer:{...historicalForwardPer,pointInTime:false}},'2026-12-04').status,'unavailable');
-});

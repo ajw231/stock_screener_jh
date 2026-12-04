@@ -28,7 +28,7 @@ test('storage separates live/demo and preserves forecast vintages',()=>{
 test('request handler serves assets, separates modes and refuses secret paths and writes',()=>{
   const store=new Store(':memory:'),server=createApp({store}),request=requester(server);
   try{
-    for(const asset of ['/','/app.mjs','/styles.css','/forecast-model.mjs','/company-model.mjs','/screener-model.mjs'])assert.equal(request(asset).status,200);
+    for(const asset of ['/','/app.mjs','/styles.css','/company-model.mjs','/screener-model.mjs','/chart-model.mjs','/per-band-model.mjs','/research-model.mjs'])assert.equal(request(asset).status,200);
     assert.equal(JSON.parse(request('/api/snapshot/DEMO01?mode=demo').body).mode,'demo');
     const listed=JSON.parse(request('/api/companies?mode=live').body);
     assert.equal(listed.length,companies.length);
@@ -70,7 +70,7 @@ test('request handler serves assets, separates modes and refuses secret paths an
   }finally{store.close();}
 });
 
-test('fixed financial snapshots retain precision, estimate separation and revenue composition through the API',()=>{
+test('fixed financial snapshots retain precision, estimate removal and revenue composition through the API',()=>{
   const bioFixture=structuredClone(baseline.snapshots['326030']);
   const samsungFixture=structuredClone(baseline.snapshots['005930']);
   bioFixture.capturedAt=samsungFixture.capturedAt='2026-12-02T00:00:00Z';
@@ -86,12 +86,10 @@ test('fixed financial snapshots retain precision, estimate separation and revenu
     assert.equal(bio.financials.filter(row=>row.frequency==='quarterly').length,7);
     assert.equal(bio.financials.find(row=>row.period==='2025').revenue,706740960308);
     assert.equal(bio.financials.find(row=>row.period==='2026Q3').operatingProfit,116282873449);
-    assert.equal(bio.forecasts.provider,'HANA');
-    assert.equal(bio.forecasts.rows.filter(row=>row.status==='estimate').length,3);
-    assert.equal(bio.consensus.rows.length,2);
-    assert.notEqual(bio.consensus.rows[0].revenue,bio.forecasts.rows.find(row=>row.year===2026).revenue);
+    assert.equal(Object.hasOwn(bio,'forecasts'),false);
+    assert.equal(Object.hasOwn(bio,'consensus'),false);
     assert.equal(bio.quote.status,'historical_snapshot');assert.equal(bio.quote.asOf,'2026-11-05');
-    assert.equal(bio.valuation.per,null);assert.equal(bio.valuationHistory.length,0);
+    assert.equal(bio.valuation.per,null);assert.equal(Object.hasOwn(bio,'valuationHistory'),false);
     assert.equal(bio.revenueMix.status,'verified');
     const mix=revenueComposition(bio);assert.equal(mix.totalRevenue,2584e8);
     assert.ok(Math.abs(mix.segments[0].share-2236/2584*100)<1e-9);
@@ -104,7 +102,7 @@ test('fixed financial snapshots retain precision, estimate separation and revenu
     assert.match(newIssuer.profile.sources[0].url,/kind.krx.co.kr/);
     const screen=JSON.parse(request('/api/screener?mode=live').body);
     assert.equal(screen.rows.filter(row=>row.financialsAvailable).length,2);
-    assert.equal(screen.rows.filter(row=>row.consensusAvailable).length,1);
+    assert.ok(screen.rows.every(row=>!Object.hasOwn(row,'consensusAvailable')));
     store.saveBundle('live',{company:bio.company,capturedAt:'2026-12-01T00:00:00Z',financials:[],forecasts:{rows:[]}});
     const afterFailedSync=JSON.parse(request('/api/snapshot/326030').body);
     assert.ok(afterFailedSync.financials.length>0,'An empty failed sync must not hide the usable reference snapshot');

@@ -67,11 +67,11 @@ test('forecast growth requires the previous year in the same snapshot',()=>{
   assert.ok(Math.abs(g[0].revenueGrowth.value-30)<1e-10);
   assert.equal(g[1].revenueGrowth.value,null);
 });
-test('demo is fictional and its complete payload produces all six panel inputs',()=>{
+test('demo is fictional and its complete payload produces actual financial and valuation inputs',()=>{
   for(const company of demoCompanies){const {bundle,history}=makeDemo(company);const d=dashboard(bundle,history);
-    assert.match(company.ticker,/^DEMO/);assert.equal(bundle.mode,'demo');assert.equal(d.forecasts.sourceKind,'demo');
-    assert.ok(d.financials.length>12);assert.equal(d.perBand.points.length,24);
+    assert.match(company.ticker,/^DEMO/);assert.equal(bundle.mode,'demo');assert.equal(Object.hasOwn(d,'forecasts'),false);
+    assert.ok(d.financials.length>12);assert.equal(d.perBand.points.length,72);
     assert.equal(d.valuation.method,'annual_actual');assert.equal(d.perBand.status,'ok');
-    assert.ok(d.valuation.per>0);assert.equal(d.forecastGrowth.length,2);
+    assert.ok(d.valuation.per>0);assert.equal(d.pbrBand.status,'ok');assert.ok(d.valuation.pbr>0);
   }
 });

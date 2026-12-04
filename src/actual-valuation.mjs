@@ -19,8 +19,8 @@ const basisTag = value => {
 const epsBasis = row => basisTag(row.epsPriceBasis || row.epsShareBasis || row.shareBasis || row.priceBasis);
 const priceBasis = (price,bundle) => basisTag(price?.priceBasis || price?.shareBasis || bundle.priceBasis);
 
-function compatibility(row, price, date, bundle) {
-  const earningsBasis = epsBasis(row), tradingBasis = priceBasis(price,bundle);
+function compatibility(row, price, date, bundle, metric='eps') {
+  const earningsBasis = metric==='bps' ? basisTag(row.bpsShareBasis || row.shareBasis) : epsBasis(row), tradingBasis = priceBasis(price,bundle);
   if (earningsBasis && tradingBasis && earningsBasis !== tradingBasis) {
     return {compatible:false,verified:false,reason:'가격과 EPS의 주식수 조정 기준이 다릅니다.'};
   }
@@ -39,10 +39,10 @@ function compatibility(row, price, date, bundle) {
 }
 
 function annualRows(bundle) {
-  const rows = (Array.isArray(bundle.financials) ? bundle.financials : []).filter(row =>
-    row?.frequency === 'annual' && row.status === 'actual' && Number.isInteger(row.year) && finite(row.eps) &&
+  const rows = (Array.isArray(bundle.valuationActuals) ? bundle.valuationActuals : Array.isArray(bundle.financials) ? bundle.financials : []).filter(row =>
+    row?.frequency === 'annual' && row.status === 'actual' && Number.isInteger(row.year) &&
     row.currency === 'KRW' && isoDate(row.periodEnd) &&
-    (!bundle.company?.basis || !row.basis || bundle.company.basis === row.basis));
+    (!(bundle.valuationBasis || bundle.company?.basis) || !row.basis || (bundle.valuationBasis || bundle.company.basis) === row.basis));
   const grouped = new Map();
   for (const row of rows) {
     const existing = grouped.get(row.year);
@@ -51,9 +51,9 @@ function annualRows(bundle) {
       const previousDate = isoDate(existing.asOf), nextDate = isoDate(row.asOf);
       if (previousDate && nextDate && previousDate !== nextDate) {
         if (nextDate > previousDate) grouped.set(row.year,row);
-      } else if (existing.eps !== row.eps || existing.periodEnd !== row.periodEnd || existing.basis !== row.basis) {
+      } else if (existing.eps !== row.eps || existing.bps !== row.bps || existing.periodEnd !== row.periodEnd || existing.basis !== row.basis) {
         // An ambiguous duplicate must not silently choose whichever file was read last.
-        grouped.set(row.year,{...existing,eps:null,conflicting:true});
+        grouped.set(row.year,{...existing,eps:null,bps:null,conflicting:true});
       }
     }
   }
@@ -88,11 +88,12 @@ export function actualValuation(bundle = {}, {asOf} = {}) {
   const currentCompatibility = latestAnnual ? compatibility(latestAnnual,currentPriceMetadata,currentPriceDate,bundle) : {compatible:false,verified:false};
   let reason = !latestAnnual ? '연간 실제 EPS 자료가 없습니다.'
     : latestAnnual.conflicting ? '같은 연도의 EPS 자료가 충돌합니다.'
+    : !finite(latestAnnual.eps) ? '최근 연간 EPS 자료가 없습니다.'
     : !positive(latestAnnual.eps) ? '최근 연간 EPS가 0 이하이므로 PER을 계산하지 않습니다.'
     : !positive(currentPrice) ? '가격 자료가 없습니다.'
     : !currentCompatibility.compatible ? currentCompatibility.reason : null;
   const valuation = {
-    method:'annual_actual',status:reason ? 'unavailable' : 'ok',reason,
+    method:'annual_actual',basis:latestAnnual?.basis || null,status:reason ? 'unavailable' : 'ok',reason,
     per:reason ? null : currentPrice / latestAnnual.eps,
     eps:finite(latestAnnual?.eps) ? latestAnnual.eps : null,year:latestAnnual?.year || null,
     price:positive(currentPrice) ? currentPrice : null,asOf:useQuote ? isoDate(quote.asOf) : currentPriceDate,
@@ -100,33 +101,53 @@ export function actualValuation(bundle = {}, {asOf} = {}) {
     label:latestAnnual ? `${latestAnnual.year}년 연간 실적 PER` : '연간 실적 PER',
     adjustmentVerified:currentCompatibility.verified,source:latestAnnual?.epsSource || latestAnnual?.source || null
   };
-  const cutoffDate = anchor ? new Date(`${anchor}T00:00:00Z`) : null;
-  if (cutoffDate) {
-    const month = cutoffDate.getUTCMonth();
-    cutoffDate.setUTCFullYear(cutoffDate.getUTCFullYear() - 5);
-    if (cutoffDate.getUTCMonth() !== month) cutoffDate.setUTCDate(0);
-  }
-  const cutoff = cutoffDate?.toISOString().slice(0,10);
-  const calendarAnnual = eligibleAnnual.filter(row=>row.periodEnd.endsWith('-12-31') && (row.fiscalMonth == null || row.fiscalMonth === 12));
-  const byYear = new Map(calendarAnnual.map(row=>[row.year,row]));
-  const latestCalendar = calendarAnnual.at(-1);
-  const points = prices.filter(row=>(!anchor || row.date <= anchor) && (!cutoff || row.date >= cutoff)).map(price => {
-    const year = Number(price.date.slice(0,4));
-    const row = byYear.get(year) || (year === Number(anchor?.slice(0,4)) && latestCalendar && price.date > latestCalendar.periodEnd ? latestCalendar : null);
-    const match = row ? compatibility(row,price,price.date,bundle) : {compatible:false,verified:false};
-    const usable = row && positive(row.eps) && match.compatible;
-    return {date:price.date,price:price.close,eps:finite(row?.eps) ? row.eps : null,year:row?.year || null,
-      values:MULTIPLES.map(multiple=>usable ? row.eps * multiple : null),
-      adjustmentVerified:usable ? match.verified : false,
-      reason:!row ? '해당 연도의 실제 EPS 없음' : !positive(row.eps) ? 'EPS 0 이하 또는 자료 충돌' : !match.compatible ? match.reason : null};
-  });
-  const usablePoints = points.filter(point=>point.values.some(finite));
-  const hasUnverified = usablePoints.some(point=>!point.adjustmentVerified);
-  const bandReason = !prices.length ? '과거 가격 자료가 없습니다.' : !calendarAnnual.length ? '밴드 계산에 사용할 12월 결산 연간 실제 EPS가 없습니다.'
-    : !usablePoints.length ? '선택 기간에 양수 EPS와 비교 가능한 가격 자료가 없습니다.' : null;
-  const note = '연간 실제 EPS × 배수로 계산한 참고 가격입니다. 과거 연도에는 해당 연도의 사후 확정 EPS를 사용하고, 현재 연도는 최근 연간 EPS를 사용합니다. 당시 투자 판단을 재현한 차트는 아닙니다.' +
-    (hasUnverified ? ' 가격·EPS의 주식분할 조정 일치는 미확인입니다.' : '');
-  return {valuation,perBand:{status:bandReason ? 'unavailable' : 'ok',method:'annual_actual',multiples:[...MULTIPLES],points,
-    reason:bandReason,note,adjustmentVerified:usablePoints.length > 0 && !hasUnverified,
-    from:points[0]?.date || null,to:points.at(-1)?.date || null}};
+  const cutoff = '2021-01-01';
+  // Fiscal years are defined by their end month. Only the unfinished fiscal year
+  // may use the latest completed year; missing older years are never backfilled.
+  const fiscalYear = (date,month) => Number(date.slice(0,4)) + (Number(date.slice(5,7))>month ? 1 : 0);
+  const build = metric => {
+    const label=metric==='eps'?'PER':'PBR', divisor=metric==='eps'?'EPS':'BPS';
+    const fiscalMonth=latestAnnual?.fiscalMonth || Number(latestAnnual?.periodEnd?.slice(5,7)) || 12;
+    const latestYear=anchor ? fiscalYear(anchor,fiscalMonth) : null;
+    const annualMap=new Map(eligibleAnnual.map(row=>[row.year,row]));
+    const entries=prices.filter(row=>row.date>=cutoff && (!anchor || row.date<=anchor)).map(price=>{
+      const year=fiscalYear(price.date,fiscalMonth);
+      const row=annualMap.get(year) || (year===latestYear && latestAnnual?.year===year-1 ? latestAnnual : null);
+      const match=row ? compatibility(row,price,price.date,bundle,metric) : {compatible:false,verified:false};
+      const usable=positive(row?.[metric]) && match.compatible;
+      return {date:price.date,price:price.close,[metric]:finite(row?.[metric])?row[metric]:null,year:row?.year || null,
+        ratio:usable?price.close/row[metric]:null,adjustmentVerified:usable&&match.verified,
+        reason:!row?`해당 회계연도 실제 ${divisor} 없음`:!positive(row[metric])?`${divisor} 0 이하 또는 자료 없음`:!match.compatible?match.reason:null};
+    });
+    const ratios=entries.map(row=>row.ratio).filter(positive).sort((a,b)=>a-b);
+    const multiples=metric==='eps' ? [...MULTIPLES] : [0.5,1,1.5,2,3];
+    // Keep five readable guide lines, centred around this company's own history.
+    if(ratios.length>=12){
+      const low=ratios[Math.floor((ratios.length-1)*.1)],high=ratios[Math.floor((ratios.length-1)*.9)];
+      const raw=Math.max((high-low)/4,high/20,.01);
+      const power=10**Math.floor(Math.log10(raw));
+      const step=([1,2,5,10].find(n=>n*power>=raw)||10)*power;
+      const start=Math.max(step,Math.floor(low/step)*step);
+      multiples.splice(0,5,...Array.from({length:5},(_,i)=>Number((start+i*step).toPrecision(10))));
+    }
+    entries.forEach(row=>row.values=multiples.map(n=>positive(row.ratio)?row[metric]*n:null));
+    const check=latestAnnual?compatibility(latestAnnual,currentPriceMetadata,currentPriceDate,bundle,metric):{compatible:false,verified:false};
+    const current=positive(currentPrice)&&positive(latestAnnual?.[metric])&&check.compatible?currentPrice/latestAnnual[metric]:null;
+    // Current price observation is not included in the historical percentile.
+    const past=entries.filter(row=>positive(row.ratio)&&(!currentPriceDate||row.date<currentPriceDate)).map(row=>row.ratio);
+    const percentile=positive(current)&&past.length>=12 ? 100*past.filter(n=>n<=current).length/past.length : null;
+    const explanation=`과거에는 해당 회계연도 사후 확정 ${divisor}, 진행 중인 회계연도에는 직전 연간 ${divisor}를 사용합니다. 당시 알려진 정보만으로 계산한 지표가 아닙니다. 가격·주당지표의 주식분할 조정 일치는 미확인일 수 있습니다.`;
+    return {metric,method:'annual_actual',basis:latestAnnual?.basis || null,label:`실적 기준 ${label}`,status:ratios.length?'ok':'unavailable',
+      reason:ratios.length?null:`양수인 실제 ${divisor}와 주가가 겹치는 구간이 없습니다.`,
+      current,currentYear:latestAnnual?.year || null,asOf:currentPriceDate,percentile,sampleCount:past.length,
+      min:ratios[0]??null,max:ratios.at(-1)??null,multiples,points:entries,note:explanation,
+      adjustmentVerified:!!ratios.length&&entries.filter(row=>positive(row.ratio)).every(row=>row.adjustmentVerified),
+      source:latestAnnual?.[`${metric}Source`] || latestAnnual?.source || null,from:cutoff,to:anchor};
+  };
+  const perBand=build('eps'),pbrBand=build('bps');
+  valuation.pbr=pbrBand.current;
+  valuation.bps=finite(latestAnnual?.bps)?latestAnnual.bps:null;
+  valuation.perPercentile=perBand.percentile;valuation.pbrPercentile=pbrBand.percentile;
+  valuation.pbrReason=pbrBand.current===null ? '양수인 최근 연간 BPS와 비교 가능한 주가가 없습니다.' : null;
+  return {valuation,perBand,pbrBand};
 }

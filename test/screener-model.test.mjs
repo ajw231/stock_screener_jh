@@ -1,5 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+test('PBR and historical position filters exclude missing observations only when a limit is set',()=>{
+  const rows=[{ticker:'A',pbr:.8,perPercentile:15,pbrPercentile:20},{ticker:'B',pbr:2,perPercentile:70,pbrPercentile:85},{ticker:'C',pbr:null,perPercentile:null,pbrPercentile:null}];
+  assert.equal(screenRows(rows).length,3);
+  assert.deepEqual(screenRows(rows,{pbrMax:1,perPercentileMax:30,pbrPercentileMax:30}).map(r=>r.ticker),['A']);
+  assert.deepEqual(screenRows(rows,{}, {key:'pbrPercentile',direction:'asc'}).map(r=>r.ticker),['A','B','C']);
+});
+
 import {screenRows,pageRows,coverageStats,ttmPer} from '../public/screener-model.mjs';
 const rows = [
   {ticker:'000001',name:'테스트 하나',market:'KOSPI',sector:'제조',marketCap:100e8,revenueYoy:0,opm:10,operatingProfit:10,per:12,valuationBasis:'TTM',financialsAvailable:true,consensusAvailable:true},

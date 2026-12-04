@@ -1,5 +1,5 @@
 const isNumber = value => typeof value === 'number' && Number.isFinite(value);
-const numericKeys = new Set(['marketCap','revenue','operatingProfit','netIncome','opm','revenueYoy','operatingYoy','per','pbr']);
+const numericKeys = new Set(['marketCap','revenue','operatingProfit','netIncome','opm','revenueYoy','operatingYoy','per','pbr','perPercentile','pbrPercentile']);
 const threshold = value => value === '' || value === null || value === undefined ? null : Number(value);
 
 export function ttmPer(row) {
@@ -8,7 +8,7 @@ export function ttmPer(row) {
 
 export function screenRows(rows, filters = {}, sort = { key:'marketCap', direction:'desc' }) {
   const query = String(filters.query || '').trim().toLocaleLowerCase('ko-KR');
-  const limits = Object.fromEntries(['capMin','capMax','revenueYoyMin','operatingYoyMin','opmMin','perMax'].map(key => [key, threshold(filters[key])]));
+  const limits = Object.fromEntries(['capMin','capMax','revenueYoyMin','operatingYoyMin','opmMin','perMax','pbrMax','perPercentileMax','pbrPercentileMax'].map(key => [key, threshold(filters[key])]));
   if (Object.values(limits).some(value => value !== null && !Number.isFinite(value))) return [];
   if (limits.capMin !== null && limits.capMax !== null && limits.capMin > limits.capMax) return [];
   const atLeast = (value, bound, factor = 1) => bound === null || (isNumber(value) && value >= bound * factor);
@@ -18,12 +18,13 @@ export function screenRows(rows, filters = {}, sort = { key:'marketCap', directi
     if (filters.market && filters.market !== 'all' && row.market !== filters.market) return false;
     if (filters.sector && filters.sector !== 'all' && row.sector !== filters.sector) return false;
     if (filters.coverage === 'financials' && !row.financialsAvailable) return false;
-    if (filters.coverage === 'consensus' && !row.consensusAvailable) return false;
+    if (filters.coverage === 'valuation' && !row.perHistoryAvailable && !row.pbrHistoryAvailable) return false;
     if (filters.coverage === 'missing' && row.financialsAvailable) return false;
     if (filters.profitable && (!isNumber(row.operatingProfit) || row.operatingProfit <= 0)) return false;
     return atLeast(row.marketCap, limits.capMin, 1e9) && atMost(row.marketCap, limits.capMax, 1e9)
       && atLeast(row.revenueYoy, limits.revenueYoyMin) && atLeast(row.operatingYoy, limits.operatingYoyMin) && atLeast(row.opm, limits.opmMin)
-      && atMost(ttmPer(row), limits.perMax);
+      && atMost(ttmPer(row), limits.perMax) && atMost(row.pbr,limits.pbrMax)
+      && atMost(row.perPercentile,limits.perPercentileMax) && atMost(row.pbrPercentile,limits.pbrPercentileMax);
   });
   const key = ['name','ticker','market','sector','financialPeriod',...numericKeys].includes(sort.key) ? sort.key : 'marketCap';
   const direction = sort.direction === 'asc' ? 1 : -1;
@@ -47,6 +48,6 @@ export function pageRows(rows, requestedPage = 1, requestedSize = 50) {
 
 export function coverageStats(rows) {
   return { total:rows.length, financials:rows.filter(row=>row.financialsAvailable).length,
-    consensus:rows.filter(row=>row.consensusAvailable).length, quotes:rows.filter(row=>isNumber(row.marketCap)).length,
+    valuation:rows.filter(row=>row.perHistoryAvailable || row.pbrHistoryAvailable).length, quotes:rows.filter(row=>isNumber(row.marketCap)).length,
     kospi:rows.filter(row=>row.market==='KOSPI').length, kosdaq:rows.filter(row=>row.market==='KOSDAQ').length };
 }

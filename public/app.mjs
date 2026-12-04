@@ -1,9 +1,8 @@
-import { forecastRows, forecastYears, compareForecast, annualDisplayRows, outlookDisplayRows } from './forecast-model.mjs';
 import { profitSeries, revenueComposition } from './company-model.mjs';
 import { screenRows, pageRows, coverageStats, ttmPer } from './screener-model.mjs';
 import { refreshSummary, formatSeoulTime, quoteTimeLabel } from './update-model.mjs';
 import { conciseProfile, simpleSector } from './research-model.mjs';
-import { forwardHistory, renderForwardHistory } from './forward-history-model.mjs';
+import { renderPerBand } from './per-band-model.mjs';
 import { amountUnit, financialChart, companyLogo } from './chart-model.mjs';
 const $ = id => document.getElementById(id);
 const finite = n => typeof n === 'number' && Number.isFinite(n);
@@ -15,11 +14,11 @@ const percent = n => finite(n) ? `${n > 0 ? '+' : ''}${fmt(n, 1)}%` : '—';
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ratio = (a, b) => finite(a) && finite(b) && b > 0 ? a / b * 100 : null;
 let companies = [], snapshot = null, frequency = 'annual', requestId = 0;
-let loading = false, error = null, connection = null, selectedYear = null;
+let loading = false, error = null, connection = null, valuationView = 'ratio';
 let currentView = 'screener', screening = null, screeningError = null, screenPage = 1;
 let screenSort = { key:'marketCap', direction:'desc' }, recentTickers = [];
 const initialParams = new URLSearchParams(location.search);
-let initialTicker = initialParams.get('ticker') || '326030';
+let initialTicker = initialParams.get('ticker') || '005930';
 const mode = () => $('mode').value;
 const embeddedData = document.getElementById('preview-data');
 const previewData = embeddedData ? JSON.parse(embeddedData.textContent) : null;
@@ -61,10 +60,11 @@ function filterCompanies(preferredTicker = $('company').value) {
   if (filtered.some(c => c.ticker === selected)) $('company').value = selected;
   if (!filtered.length) $('company').append(new Option('검색 결과 없음', ''));
   $('search-count').textContent = `검색 ${fmt(filtered.length)}종목${filtered.length > 100 ? ' · 선택 목록은 최대 100종목, 기업명 또는 종목코드로 범위를 좁혀주세요.' : ''}`;
+  $('search-count').hidden = !needle;
 }
 async function changeMode() {
   const id = ++requestId;
-  companies = []; connection = null; selectedYear = null; screening = null; screeningError = null; screenPage = 1; recentTickers = [];
+  companies = []; connection = null; screening = null; screeningError = null; screenPage = 1; recentTickers = [];
   $('company').replaceChildren();
   snapshot = null; error = null; loading = true; render();
   try {
@@ -100,7 +100,7 @@ function displayRows() {
   if (!snapshot) return [];
   const actual = snapshot.financials.filter(r => r.frequency === frequency).sort((a, b) => a.period.localeCompare(b.period));
   if (frequency === 'quarterly') return actual.slice(-12).map(r => ({ ...r, label: `${String(r.year).slice(2)}Q${r.quarter}` }));
-  return annualDisplayRows(snapshot);
+  return actual.filter(r=>r.year>=2021 && r.status==='actual').map(r=>({...r,label:String(r.year)}));
 }
 function chart(rows, barKey, lineKey, options={}) {
   return financialChart(rows,barKey,lineKey,{...options,unit:moneyUnit(),id:barKey+'-'+(options.id || 'actual')});
@@ -108,60 +108,11 @@ function chart(rows, barKey, lineKey, options={}) {
 function kpi(id, row, key, secondary, secondaryName) {
   $(id).innerHTML = `<strong>${won(row?.[key])}</strong><small>${moneyUnit().label}${row ? ` · ${escape(row.label)}` : ''}</small><span class="accent">${escape(secondaryName)} ${percent(row?.[secondary])}</span>`;
 }
-function growthTable() {
-  const rows = forecastRows(snapshot), available = forecastYears(snapshot), years = available.slice(0,3);
-  const metrics = [['매출액', 'revenue', 'revenueGrowth'], ['영업이익', 'operatingProfit', 'operatingGrowth'], ['순이익', 'netIncome', 'netGrowth']];
-  $('growth-years').textContent = years.map(year => `${year}E`).join(' · ') || '연간 추정';
-  if (!years.length) { $('growth-table').innerHTML = empty('공개된 전망치가 없습니다.') + naverLink(); return; }
-  $('growth-table').innerHTML = `<table><thead><tr><th>지표</th>${years.map(year => `<th>${year}E</th>`).join('')}</tr></thead><tbody>${metrics.map(([name, key]) => `<tr><td>${name}</td>${years.map(y => {
-    const row = rows.find(v => v.year === y), growth = compareForecast(rows, y, key);
-    return `<td><span class="growth-value">${won(row?.[key])}</span><span class="growth-rate ${growth?.value < 0 ? 'negative' : ''}">${escape(growth?.status === 'ok' ? percent(growth.value) : growth?.status || '자료 없음')}</span></td>`;
-  }).join('')}</tr>`).join('')}</tbody></table>`;
-}
 function renderWatchlist() {
   $('watchlist-label').textContent = mode() === 'demo' ? '샘플 기업' : recentTickers.length ? '최근 확인한 기업' : '기업 바로 보기';
   const ordered = [...recentTickers.map(ticker=>companies.find(company=>company.ticker===ticker)).filter(Boolean),...companies.filter(company=>!recentTickers.includes(company.ticker))].slice(0,8);
   $('company-count').textContent = ordered.length;
   $('watchlist').innerHTML = ordered.map(c => `<button data-ticker="${escape(c.ticker)}" aria-pressed="${c.ticker === $('company').value && currentView !== 'screener'}"><span class="watchlist-icon">${companyLogo(c)}</span><span class="watchlist-name">${escape(c.name)}<small>${escape(c.ticker)} · ${mode() === 'live' ? c.dashboardAvailable ? '실적 제공' : '실적 미확보' : escape(c.sector || c.market)}</small></span></button>`).join('');
-}
-function renderOutlook() {
-  const allRows = forecastRows(snapshot), years = forecastYears(snapshot).slice(0,3);
-  const outlookRows=outlookDisplayRows(snapshot);
-  $('outlook-charts').hidden=!years.length;
-  $('outlook-revenue-chart').innerHTML=chart(outlookRows,'revenue','revenueYoy',{id:'outlook',barName:'예상 매출액',lineName:'YoY'});
-  $('outlook-profit-chart').innerHTML=chart(outlookRows,'operatingProfit','opm',{id:'outlook',barName:'예상 영업이익',lineName:'영업이익률'});
-  const rows = allRows.filter(row=>row.status !== 'estimate' || years.includes(row.year));
-  if (!years.includes(selectedYear)) selectedYear = years.find(year => year > Number(snapshot?.forecasts?.asOf?.slice(0, 4))) || years[0] || null;
-  $('forecast-year').replaceChildren(...(years.length ? years.map(year => new Option(`${year}E`, year)) : [new Option('추정치 없음', '')]));
-  $('forecast-year').disabled = !years.length;
-  if (selectedYear) $('forecast-year').value = String(selectedYear);
-  const selected = rows.find(row => row.year === selectedYear && row.status === 'estimate');
-  $('forecast-highlights').innerHTML = [['매출액', 'revenue'], ['영업이익', 'operatingProfit'], ['순이익', 'netIncome']].map(([name, key]) => {
-    const growth = compareForecast(rows, selectedYear, key);
-    return `<div class="forecast-metric"><span>${name}</span><div class="forecast-value">${won(selected?.[key])}<small>${moneyUnit().label}</small></div><div class="forecast-change ${growth.value < 0 || growth.status === '적자전환' ? 'negative' : growth.status === '자료 없음' ? 'neutral' : ''}">${growth.status === 'ok' ? percent(growth.value) : escape(growth.status)}<small>YoY</small></div></div>`;
-  }).join('');
-  const forecastStamp = snapshot?.forecasts?.asOf ? `기준 ${snapshot.forecasts.asOf}` : formatSeoulTime(snapshot?.forecasts?.observedAt) ? `수집 ${formatSeoulTime(snapshot.forecasts.observedAt)} KST` : '기준일 미확인';
-  const forecastBasis = snapshot?.forecasts?.basis || rows.find(row=>row.basis)?.basis;
-  $('outlook-note').innerHTML = mode() === 'demo' ? `화면 확인용 가상 추정치 · 전년 대비 성장률 · 금액 ${moneyUnit().label}` : `${escape(snapshot?.forecasts?.label || '공개 전망치 미확보')} · ${escape(forecastStamp)} · ${forecastBasis==='CFS' ? '연결' : forecastBasis==='OFS' ? '별도' : '연결·별도 기준 미표기'} · 공개된 연도만 표시${years.length ? '' : naverLink()}`;
-  $('estimates-subtitle').textContent = mode() === 'demo' ? '화면 확인용 가상 추정치 · 실적 A / 추정 E' : `${snapshot?.forecasts?.label || '추정 자료 미등록'} · 실적 A / 추정 E`;
-  const metrics = [['매출액', 'revenue', won], ['영업이익', 'operatingProfit', won], ['영업이익률', 'opm', value => finite(value) ? `${fmt(value, 1)}%` : '—'], ['순이익', 'netIncome', won], ['지배주주 순이익', 'netIncomeParent', won], ['EPS', 'eps', value => fmt(value)], ['BPS', 'bps', value => fmt(value)]];
-  const cellClass = row => row.year === selectedYear ? 'highlight-col' : row.status === 'estimate' ? 'forecast-col' : '';
-  $('estimate-table').innerHTML = rows.length ? `<table><thead><tr><th scope="col">지표</th>${rows.map(row => `<th scope="col" class="${cellClass(row)}">${row.year}${row.status === 'estimate' ? 'E' : 'A'}</th>`).join('')}</tr></thead><tbody>${metrics.map(([name, key, format]) => `<tr><td>${name}</td>${rows.map(row => `<td class="${cellClass(row)}">${format(key === 'opm' ? ratio(row.operatingProfit, row.revenue) : row[key])}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
-  $('estimate-empty').hidden = !!rows.length;
-  const annualState=snapshot?.consensusCollection?.status==='failed'?'failed':snapshot?.publicCollection?.components?.annual?.status;
-  const missingMessage=annualState==='failed'?'전망치 수집에 실패했습니다. 다음 갱신에서 다시 시도하며 기존 자료는 유지합니다.':snapshot?.forecasts?.status==='no_coverage'?'이번에 가져온 네이버 연간 표에서 유효한 전망치를 확인하지 못했습니다.':'아직 이 종목의 전망치를 수집하지 못했습니다.';
-  if(snapshot?.consensusCollection?.status==='failed' && years.length) $('outlook-note').append(' · 최근 수집 실패, 이전 전망 유지');
-  $('estimate-empty').innerHTML = loading ? '전망치를 불러오는 중입니다.' : missingMessage + naverLink();
-}
-function renderConsensus() {
-  const consensus = snapshot?.consensus;
-  const redundant = snapshot?.forecasts?.sourceKind === 'market_consensus';
-  $('consensus-section').hidden = !consensus?.rows?.length || redundant;
-  if (!consensus?.rows?.length || redundant) { $('consensus-table').innerHTML = ''; return; }
-  $('consensus-caption').textContent = `${consensus.label} · ${consensus.asOf} 보고서 발행일 기준`;
-  const metrics = [['매출액','revenue',won],['영업이익','operatingProfit',won],[consensus.netIncomeLabel,'netIncome',won],['EPS','eps',fmt],['BPS','bps',fmt]];
-  $('consensus-table').innerHTML = `<table><thead><tr><th>지표</th>${consensus.rows.map(row=>`<th>${row.year}E</th>`).join('')}</tr></thead><tbody>${metrics.map(([label,key,format])=>`<tr><td>${escape(label)}</td>${consensus.rows.map(row=>`<td>${format(row[key])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  $('consensus-source').innerHTML = `${sourceLink(consensus.source)} · 별도 기준일의 시장 컨센서스 참고 자료입니다.`;
 }
 function naverLink() {
   const ticker=snapshot?.company?.ticker || $('company').value;
@@ -178,14 +129,14 @@ function refreshHistory(refresh) {
 function renderConnection() {
   const refresh = currentRefresh(), update = refreshSummary(refresh), demo = mode() === 'demo';
   const count = (snapshot?.financials || []).filter(row=>row.frequency==='annual').length;
-  document.querySelector('#sources .source-note').textContent = demo ? '화면 확인용 가상 자료입니다.' : '스크리너 PER은 최근 연간 실적 기준, 추이 차트는 당시 12개월 선행 PER 기준입니다. 원자료 미확보 구간은 비워둡니다.';
+  document.querySelector('#sources .source-note').textContent = demo ? '화면 확인용 가상 자료입니다.' : 'PER·PBR은 연간 실제 EPS·BPS 기준입니다. 과거 연도에는 사후 확정 실적을 사용합니다.';
   document.querySelector('#sources .source-heading p').textContent = demo ? '기업과 숫자는 모두 가상입니다.' : '자료별 출처와 기준일을 확인하세요.';
   $('source-company-link').innerHTML = naverLink();
   $('connection-badge').textContent = demo ? '가상 데이터' : count ? '공개 실적 자료' : '기업 개요';
   $('connection-badge').classList.toggle('connected',!demo && !!count);
   const stages = [
-    ['과거 실적',count ? `최근 ${Math.min(count,5)}개년 표시` : '자료 확인 중','DART 공시 · 연결/별도 기준은 각 기업에 표시'],
-    ['앞으로의 전망',snapshot?.forecasts?.label || '공개 전망치 미확보',snapshot?.forecasts?.asOf ? `기준 ${snapshot.forecasts.asOf}` : '공개된 연도와 종목만 표시'],
+    ['과거 실적',count ? `${count}개 연간 실적` : '자료 확인 중','DART 공시 · 연결/별도 기준은 각 기업에 표시'],
+    ['밸류에이션',snapshot?.valuation?.year ? `${snapshot.valuation.year}년 확정 실적 기준` : '주당지표 미확보','2021년 이후 월별 주가 · 현재 배수와 과거 위치'],
     ['마지막 갱신',update.successfulAt ? `${update.successfulAt} KST` : '자동 갱신 연결 전',demo ? '가상 자료' : update.resultLabel]
   ];
   $('source-status').innerHTML = stages.map(([title,state,note])=>`<div class="source-step"><span>${escape(title)}</span><strong>${escape(state)}</strong><small>${escape(note)}</small></div>`).join('') + (demo ? '' : refreshHistory(refresh)) + `<div class="financial-sources">${(snapshot?.sources || []).map(sourceLink).join(' · ')}</div>`;
@@ -206,8 +157,8 @@ function showView(view, focus = false) {
   $('open-screener').hidden = isScreen;
   $('download').hidden = isScreen;
   $('page-eyebrow').textContent = isScreen ? 'MARKET SCREENER' : 'COMPANY SNAPSHOT';
-  $('page-title').textContent = isScreen ? '기업을 찾고, 흐름을 한눈에' : '무슨 회사인지, 얼마나 성장했는지';
-  $('page-description').textContent = isScreen ? '회사 소개 · 과거 5년 실적 · 앞으로 2~3년의 공개 전망' : '사업 소개부터 최근 5년 실적과 앞으로의 전망까지.';
+  $('page-title').textContent = isScreen ? '종목 검색' : '기업 분석';
+  $('page-description').textContent = isScreen ? '코스피·코스닥 · 실적 조건으로 찾기' : '';
   $('company-overview').hidden = currentView !== 'overview';
   $('company-brief').hidden = currentView !== 'dashboard';
   $('dashboard-view').hidden = currentView !== 'dashboard';
@@ -226,6 +177,7 @@ function screeningFilters() {
   return { query:$('screen-query').value, market:$('screen-market').value, sector:$('screen-sector').value,
     coverage:$('screen-coverage').value, capMin:$('screen-cap-min').value, capMax:$('screen-cap-max').value,
     revenueYoyMin:$('screen-growth-min').value, operatingYoyMin:$('screen-profit-growth-min').value, opmMin:$('screen-opm-min').value, perMax:$('screen-per-max').value,
+    pbrMax:$('screen-pbr-max').value, perPercentileMax:$('screen-per-position').value, pbrPercentileMax:$('screen-pbr-position').value,
     profitable:$('screen-profitable').checked };
 }
 function screeningMatches() { return screenRows(screening?.rows || [], screeningFilters(), screenSort); }
@@ -236,6 +188,7 @@ function renderScreen() {
   screenPage = page.page;
   const demo = mode() === 'demo';
   const complete = universe.complete === true;
+  $('notice').hidden=!loading && !error && !screeningError && !demo && complete && !update.stale;
   $('notice').classList.toggle('live', !demo);
   $('notice').textContent = loading ? '종목 목록과 실적 지표를 불러오는 중입니다.' : error || screeningError || (demo ? '샘플 모드 · 모든 기업과 숫자는 가상입니다.' : complete ? `종목 목록 적재 완료 · 실제 실적 ${fmt(counts.financials)} / ${fmt(counts.total)}종목 · 종목별 자료의 제공 범위와 기준일을 확인하세요.` : `전체 상장종목 적재 미완료 · 현재 ${fmt(counts.total)}종목 등록, 실적 ${fmt(counts.financials)}종목 제공. 이 목록을 전체 시장으로 간주하지 마세요.`);
   if (!demo && !loading && !error && !screeningError && update.stale) $('notice').textContent += ` ${update.staleLabel}.`;
@@ -243,11 +196,11 @@ function renderScreen() {
   $('connection-badge').classList.toggle('connected', complete && !demo);
   $('connection-badge').href = '#screener-view';
   $('universe-note').textContent = `${demo ? '가상 기업 목록' : complete ? '코스피·코스닥 등록 목록' : '수집된 종목 목록'} · 코스피 ${fmt(counts.kospi)} / 코스닥 ${fmt(counts.kosdaq)}${universe.asOf ? ` · 목록 기준 ${universe.asOf}` : ' · 전체 목록 기준일 미확인'}${universe.scope === 'listed_companies' ? ' · 상장법인 기준, 우선주를 별도 기업으로 중복 집계하지 않음' : ''}`;
-  $('coverage-cards').innerHTML = [['등록 종목',counts.total],['실적 제공',counts.financials],['시가총액 제공',counts.quotes],['전망 제공',counts.consensus]].map(([label,value])=>`<div><span>${label}</span><strong>${fmt(value)}<small>종목</small></strong></div>`).join('');
-  const sortLabels = { name:'기업명',market:'시장',financialPeriod:'실적 기간',marketCap:'시가총액',revenue:'매출액',operatingProfit:'영업이익',opm:'영업이익률',revenueYoy:'매출 YoY',operatingYoy:'영업이익 YoY',per:'PER · 연간 실적' };
+  $('coverage-cards').innerHTML = [['등록 종목',counts.total],['실적 제공',counts.financials],['시가총액 제공',counts.quotes],['밸류 추이 제공',counts.valuation]].map(([label,value])=>`<div><span>${label}</span><strong>${fmt(value)}<small>종목</small></strong></div>`).join('');
+  const sortLabels = { name:'기업명',market:'시장',financialPeriod:'실적 기간',marketCap:'시가총액',revenue:'매출액',operatingProfit:'영업이익',opm:'영업이익률',revenueYoy:'매출 YoY',operatingYoy:'영업이익 YoY',per:'PER · 연간 실적',pbr:'PBR',perPercentile:'PER 과거 위치',pbrPercentile:'PBR 과거 위치' };
   const sortHeader = (key,label) => `<th scope="col" aria-sort="${screenSort.key === key ? screenSort.direction === 'asc' ? 'ascending' : 'descending' : 'none'}"><button type="button" data-screen-sort="${key}" aria-label="${escape(label)} ${screenSort.key === key && screenSort.direction === 'desc' ? '오름차순' : '내림차순'} 정렬">${escape(label)}<span aria-hidden="true">${screenSort.key === key ? screenSort.direction === 'asc' ? '오름' : '내림' : ''}</span></button></th>`;
   const profitGrowth = row => finite(row.operatingYoy) ? percent(row.operatingYoy) : ['흑자전환','적자전환','적자지속'].includes(row.operatingGrowthStatus) ? row.operatingGrowthStatus : '—';
-  $('screen-table').innerHTML = `<table><thead><tr>${sortHeader('name','기업')}${sortHeader('sector','업종')}${sortHeader('marketCap','시가총액¹')}${sortHeader('revenueYoy','매출 성장률')}${sortHeader('operatingYoy','이익 성장률')}${sortHeader('opm','영업이익률')}${sortHeader('per','PER²')}<th scope="col"><span class="sr-only">상세</span></th></tr></thead><tbody>${page.rows.map(row=>`<tr><td class="screen-company"><button class="company-link" data-open-company="${escape(row.ticker)}">${escape(row.name)}</button><small>${escape(row.ticker)} · ${escape(row.market)} · ${escape(row.financialPeriod || '기간 미확보')}</small></td><td class="screen-industry" title="${escape(row.originalSector || row.sector)}"><span>${escape(row.sector || '기타')}</span></td><td title="${escape(quoteTimeLabel({asOf:row.quoteAsOf,observedAt:row.quoteObservedAt}))}">${screenAmount(row.marketCap)}</td><td class="${row.revenueYoy < 0 ? 'negative' : ''}">${percent(row.revenueYoy)}</td><td class="${row.operatingYoy < 0 || row.operatingGrowthStatus==='적자전환' ? 'negative' : ''}">${profitGrowth(row)}</td><td>${finite(row.opm) ? `${fmt(row.opm,1)}%` : '—'}</td><td>${fmt(ttmPer(row),1)}</td><td><button class="quiet" data-open-company="${escape(row.ticker)}" aria-label="${escape(row.name)} 대시보드 보기">보기 →</button></td></tr>`).join('')}</tbody></table>`;
+  $('screen-table').innerHTML = `<table><thead><tr>${sortHeader('name','기업')}${sortHeader('sector','업종')}${sortHeader('marketCap','시가총액¹')}${sortHeader('revenueYoy','매출 성장률')}${sortHeader('operatingYoy','이익 성장률')}${sortHeader('opm','영업이익률')}${sortHeader('per','PER²')}${sortHeader('pbr','PBR²')}${sortHeader('perPercentile','PER 위치³')}${sortHeader('pbrPercentile','PBR 위치³')}<th scope="col"><span class="sr-only">상세</span></th></tr></thead><tbody>${page.rows.map(row=>`<tr><td class="screen-company"><button class="company-link" data-open-company="${escape(row.ticker)}">${escape(row.name)}</button><small>${escape(row.ticker)} · ${escape(row.market)} · ${escape(row.financialPeriod || '기간 미확보')}</small></td><td class="screen-industry" title="${escape(row.originalSector || row.sector)}"><span>${escape(row.sector || '기타')}</span></td><td title="${escape(quoteTimeLabel({asOf:row.quoteAsOf,observedAt:row.quoteObservedAt}))}">${screenAmount(row.marketCap)}</td><td class="${row.revenueYoy < 0 ? 'negative' : ''}">${percent(row.revenueYoy)}</td><td class="${row.operatingYoy < 0 || row.operatingGrowthStatus==='적자전환' ? 'negative' : ''}">${profitGrowth(row)}</td><td>${finite(row.opm) ? `${fmt(row.opm,1)}%` : '—'}</td><td>${fmt(ttmPer(row),1)}</td><td>${fmt(row.pbr,2)}</td><td>${finite(row.perPercentile)?fmt(row.perPercentile)+'%':'—'}</td><td>${finite(row.pbrPercentile)?fmt(row.pbrPercentile)+'%':'—'}</td><td><button class="quiet" data-open-company="${escape(row.ticker)}" aria-label="${escape(row.name)} 대시보드 보기">보기 →</button></td></tr>`).join('')}</tbody></table>`;
   $('screen-empty').hidden = page.total > 0;
   $('screen-empty').textContent = loading ? '종목 자료를 불러오는 중입니다.' : error || screeningError || (allRows.length ? '조건에 맞는 종목이 없습니다. 숫자 조건을 완화하거나 데이터 범위를 전체로 바꿔보세요.' : '아직 불러온 종목 자료가 없습니다.');
   $('screen-result-count').textContent = `${fmt(page.total)}종목 일치 / 등록 ${fmt(allRows.length)}종목`;
@@ -260,7 +213,7 @@ function renderScreen() {
   $('screen-per-max').disabled = !hasPer;
   $('screen-per-max').placeholder = hasPer ? '제한 없음' : '실적 PER 미확보';
   $('screen-per-max').title = hasPer ? '' : '양수인 최근 연간 EPS와 주가가 있는 기업에만 표시합니다.';
-  $('universe-source').innerHTML = `${sourceLink(universe.source)}${universe.source ? ' · ' : ''}${complete ? '¹ 시가총액: 십억원 · ² PER: 최근 연간 실적, 배 · 목록과 전망치 제공 범위는 다릅니다.' : '전체 상장종목 목록과의 대조가 아직 완료되지 않았습니다.'}${universe.expectedCount ? ` · 원자료 대상 ${fmt(universe.expectedCount)}종목` : ''}${demo ? '' : `${refreshHistory(refresh)}<span>전망이 없는 기업도 실적과 소개를 확인할 수 있습니다.</span>`}`;
+  $('universe-source').innerHTML = `${sourceLink(universe.source)}${universe.source ? ' · ' : ''}${complete ? '¹ 시가총액: 십억원 · ² PER·PBR: 최근 연간 실적, 배 · ³ 과거 위치: 현재 배수 이하인 월별 관측치 비중, 낮을수록 과거 대비 낮은 배수' : '전체 상장종목 목록과의 대조가 아직 완료되지 않았습니다.'}${demo ? '' : `<details><summary>갱신 상태와 제공 범위</summary>${refreshHistory(refresh)}<span>적자 기업도 양수 BPS가 있으면 PBR로 비교할 수 있습니다.</span></details>`}`;
   const sortValue = `${screenSort.key}:${screenSort.direction}`;
   $('screen-sort').querySelector('[data-custom-sort]')?.remove();
   if (![...$('screen-sort').options].some(option=>option.value===sortValue)) {
@@ -320,9 +273,28 @@ function renderRevenueMix(mix) {
   $('mix-source').innerHTML = `${sourceLink({ label: mix.sourceLabel, url: mix.sourceUrl })}<span>${escape(mix.note || '')}</span>`;
 }
 function tableRows() {
-  return displayRows().map(r => [r.period, r.periodEnd || '—', r.fiscalMonth ? `${r.fiscalMonth}월` : '—', r.status === 'estimate' ? 'E' : 'A', r.basis, won(r.revenue), percent(r.revenueYoy), percent(r.gpm), won(r.operatingProfit), percent(r.opm), won(r.netIncome), percent(r.npm), won(r.netIncomeParent), won(r.cash), percent(r.debtRatio)]);
+  return displayRows().map(r => [r.period, r.periodEnd || '—', r.fiscalMonth ? `${r.fiscalMonth}월` : '—', '실적', r.basis, won(r.revenue), percent(r.revenueYoy), percent(r.gpm), won(r.operatingProfit), percent(r.opm), won(r.netIncome), percent(r.npm), won(r.netIncomeParent), won(r.cash), percent(r.debtRatio)]);
 }
 const headers = ['회계 기간', '기말일', '결산월', '구분', '기준', '매출액', 'YoY', 'GPM', '영업이익', 'OPM', '순이익', 'NPM', '지배순이익', '현금', '부채비율'];
+function renderValuation() {
+  for (const [key,band] of [['per',snapshot?.perBand],['pbr',snapshot?.pbrBand]]) {
+    $(key+'-year').textContent=band?.currentYear ? `${band.currentYear}년 확정 실적${band.basis==='CFS'?' · 연결':band.basis==='OFS'?' · 별도':''}` : '실적 미확보';
+    $(key+'-kpi').innerHTML=`<strong>${fmt(band?.current,key==='pbr'?2:1)}</strong><small>배${band?.asOf?' · '+escape(band.asOf):''}</small><span class="accent">과거 범위 ${fmt(band?.min,1)} ~ ${fmt(band?.max,1)}배</span>`;
+    const unavailableReason=key==='per' ? snapshot?.valuation?.reason : snapshot?.valuation?.pbrReason;
+    if (band?.status==='ok' && !finite(band.current) && unavailableReason)
+      $(key+'-kpi').innerHTML+=`<small>${escape(unavailableReason)}</small>`;
+    $(key+'-chart').innerHTML=renderPerBand(band,{view:valuationView});
+    const p=band?.percentile;
+    $(key+'-position').innerHTML=finite(p) ? `<div class="position-caption"><span>과거 대비 현재 위치</span><strong>${fmt(p)}%</strong><small>${fmt(band.sampleCount)}개 월별 관측치</small></div><div class="position-track"><i style="left:${Math.max(0,Math.min(100,p))}%"></i></div><div class="position-labels"><span>과거 대비 낮음</span><span>높음</span></div>` : '<p class="muted">현재 배수 또는 과거 12개 월별 관측치 미확보</p>';
+    $(key+'-source').innerHTML=sourceLink(band?.source);
+  }
+}
+document.querySelectorAll('[data-valuation-view]').forEach(button=>button.addEventListener('click',()=>{
+  valuationView=button.dataset.valuationView;
+  document.querySelectorAll('[data-valuation-view]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  renderValuation();
+}));
+
 function render() {
   if (currentView === 'screener') {
     renderScreen(); renderWatchlist();
@@ -333,13 +305,13 @@ function render() {
   $('connection-badge').href = '#sources';
   const demo = mode() === 'demo';
   const update = refreshSummary(currentRefresh());
-  const publicData = snapshot?.sourceKind === 'public_snapshot';
   const hasFinancials = !!snapshot?.financials?.length;
-  $('dashboard-content').hidden = !loading && !!snapshot && !hasFinancials;
-  $('dashboard-unavailable').hidden = loading || !snapshot || hasFinancials;
+  const hasBands = snapshot?.perBand?.status==='ok' || snapshot?.pbrBand?.status==='ok';
+  $('dashboard-content').hidden = !loading && !!snapshot && !hasFinancials && !hasBands;
+  $('dashboard-unavailable').hidden = loading || !snapshot || hasFinancials || hasBands;
+  $('notice').hidden=!loading && !error && !demo && !update.stale && (hasFinancials || hasBands);
   $('notice').classList.toggle('live', !demo);
-  const refreshNote = update.successfulAt ? update.text : `현재 자료는 고정본 · ${update.text}`;
-  $('notice').textContent = loading ? '기업 자료를 불러오는 중입니다.' : error ? `자료를 읽지 못했습니다: ${error}` : demo ? '샘플 데이터 · 기업 설명과 모든 수치는 가상입니다.' : snapshot?.sourceKind === 'market_public_snapshot' ? `DART 공시 실적 · 자료별 기준일과 결산일을 확인하세요. ${refreshNote}` : publicData ? `실제 공개자료 · 추정·컨센서스 ${snapshot.forecasts?.asOf || '기준일 미확인'} 보고서 고정본 · ${refreshNote}` : hasFinancials ? `저장된 수집 자료 · 기준일과 누락 항목은 출처를 확인하세요. ${refreshNote}` : '기업 개요만 제공 · 이 기업의 원화 실적 자료를 확보하지 못했습니다.';
+  $('notice').textContent = loading ? '기업 자료를 불러오는 중입니다.' : error ? `자료를 읽지 못했습니다: ${error}` : demo ? '샘플 데이터 · 기업 설명과 모든 수치는 가상입니다.' : !hasFinancials && !hasBands ? '기업 개요만 제공 · 실적과 밸류에이션 자료를 아직 확보하지 못했습니다.' : update.stale ? `${update.staleLabel} · 출처·수집 시각에서 항목별 갱신 상태를 확인하세요.` : '확정 실적과 밸류에이션 · 자료별 기준일은 출처에서 확인할 수 있습니다.';
   document.querySelectorAll('[data-money-unit]').forEach(el=>el.textContent=moneyUnit().label);
   $('company-name').textContent = snapshot?.company.name || (loading ? '불러오는 중…' : '기업 스냅샷');
   $('company-symbol').innerHTML = companyLogo(snapshot?.company);
@@ -350,13 +322,12 @@ function render() {
   $('price').previousElementSibling.textContent = finite(snapshot?.quote?.price) ? `참고 주가${quoteTime ? ` · ${quoteTime}` : ' · 시각 미확인'}` : '주가 미확보';
   const capTime=Object.hasOwn(snapshot?.quote || {},'marketCapAsOf') ? quoteTimeLabel({asOf:snapshot.quote.marketCapAsOf,observedAt:snapshot.quote.marketCapObservedAt}) : quoteTime;
   $('market-cap').previousElementSibling.textContent = `시가총액${finite(snapshot?.quote?.marketCap) && capTime ? ` · ${capTime}` : ''}`;
-  $('forecast-date').previousElementSibling.textContent = snapshot?.forecasts?.asOf ? '전망 기준일' : '전망 수집 시각';
   $('price').title = snapshot?.quote?.observedAt ? `${quoteTimeLabel({observedAt:snapshot.quote.observedAt})} · 거래일 또는 종가 기준일을 뜻하지 않습니다.` : '';
   $('market-cap').textContent = finite(snapshot?.quote?.marketCap) ? `${won(snapshot.quote.marketCap)} ${moneyUnit().label}` : '—';
-  $('forecast-source').textContent = demo ? '화면 확인용 가상 추정치' : snapshot?.forecasts?.label || '추정 자료 미등록';
-  $('forecast-date').textContent = snapshot?.forecasts?.asOf || formatSeoulTime(snapshot?.forecasts?.observedAt) || '확인 전';
-  $('period-label').textContent = frequency === 'annual' ? '최근 5개년 + 연간 추정 · A 실적 / E 추정' : `확보된 최근 ${Math.min(12, snapshot?.financials?.filter(row => row.frequency === 'quarterly').length || 0)}분기 · 단독 분기`;
-  const rows = displayRows(), actual = rows.filter(r => r.status !== 'estimate'), latest = actual.at(-1) || rows.at(-1);
+  $('summary-per').textContent = finite(snapshot?.valuation?.per) ? `${fmt(snapshot.valuation.per,1)}배` : '—';
+  $('summary-pbr').textContent = finite(snapshot?.valuation?.pbr) ? `${fmt(snapshot.valuation.pbr,2)}배` : '—';
+  $('period-label').textContent = frequency === 'annual' ? '2021년부터 · 확정 연간 실적' : `확보된 최근 ${Math.min(12, snapshot?.financials?.filter(row => row.frequency === 'quarterly').length || 0)}분기 · 단독 분기`;
+  const rows = displayRows(), actual = rows, latest = actual.at(-1) || rows.at(-1);
   const revenueLine = $('revenue-line').value, profit = profitSeries($('profit-type').value);
   kpi('revenue-kpi', latest, 'revenue', revenueLine, revenueLine === 'gpm' ? 'GPM' : 'YoY');
   kpi('profit-kpi', latest, profit.key, profit.margin, profit.shortMargin);
@@ -369,13 +340,8 @@ function render() {
   $('revenue-chart').innerHTML = chart(rows, 'revenue', revenueLine, { barName: '매출액', lineName: revenueLine === 'gpm' ? 'GPM' : 'YoY' });
   $('profit-chart').innerHTML = chart(rows, profit.key, profit.margin, { barName: profit.name, lineName: profit.marginName });
   $('cash-chart').innerHTML = chart(cashRows, 'cash', 'debtRatio', { barName: '현금', lineName: '부채비율' });
-  const history = forwardHistory(snapshot);
-  $('valuation-kpi').innerHTML = history.latest ? `<strong>${fmt(history.latest.per,1)}</strong><small>배 · ${escape(history.latest.date)} 기준</small>` : '<strong>—</strong><small>과거 원자료 미확보</small>';
-  $('valuation-chart').innerHTML = renderForwardHistory(history);
-  $('valuation-note').textContent = history.reason;
-  $('valuation-source').innerHTML = history.source ? sourceLink(history.source) : '당시 향후 12개월 예상 EPS 기준 · 현재 연간 추정치나 과거 실적으로 대체하지 않습니다.';
-  growthTable();
-  renderWatchlist(); renderOutlook(); renderConnection(); renderConsensus();
+  renderValuation();
+  renderWatchlist(); renderConnection();
   const mix = revenueComposition(snapshot);
   renderProfile(mix); renderRevenueMix(mix);
   $('revenue-mix-panel').hidden = false;
@@ -412,18 +378,19 @@ $('screen-download').addEventListener('click',()=>{
   const csvRows=[['종목 스크리닝 결과',mode()==='demo'?'가상 데이터':'실제 공개자료','목록 기준',screening?.universe?.asOf||'미확인','전체 목록 적재 완료',String(screening?.universe?.complete===true)],
     ['목록 출처',screening?.universe?.source?.label||'',screening?.universe?.source?.url||''],
     ['적용 조건',JSON.stringify(screeningFilters()),'정렬',`${screenSort.key}:${screenSort.direction}`],
-    ['종목코드','기업명','시장','업종','실적 기간','기말일','회계 기준','시가총액(십억원)','시세 기준일','시세 수신시각(KST)','매출액(십억원)','영업이익(십억원)','순이익(십억원)','영업이익률(%)','매출 YoY(%)','영업이익 YoY(%)','PER(연간 실적, 배)','실적 제공','전망 제공'],
-    ...rows.map(row=>[`'${row.ticker}`,row.name,row.market,row.sector,row.financialPeriod,row.periodEnd,row.basis,amount(row.marketCap),row.quoteAsOf,formatSeoulTime(row.quoteObservedAt),amount(row.revenue),amount(row.operatingProfit),amount(row.netIncome),row.opm,row.revenueYoy,row.operatingYoy,ttmPer(row),row.financialsAvailable?'있음':'미확보',row.consensusAvailable?'있음':'미확보'])];
+    ['종목코드','기업명','시장','업종','실적 기간','기말일','회계 기준','시가총액(십억원)','시세 기준일','시세 수신시각(KST)','매출액(십억원)','영업이익(십억원)','순이익(십억원)','영업이익률(%)','매출 YoY(%)','영업이익 YoY(%)','PER(연간 실적, 배)','PBR(연간 실적, 배)','PER 과거 위치(%)','PBR 과거 위치(%)','실적 제공'],
+    ...rows.map(row=>[`'${row.ticker}`,row.name,row.market,row.sector,row.financialPeriod,row.periodEnd,row.basis,amount(row.marketCap),row.quoteAsOf,formatSeoulTime(row.quoteObservedAt),amount(row.revenue),amount(row.operatingProfit),amount(row.netIncome),row.opm,row.revenueYoy,row.operatingYoy,ttmPer(row),row.pbr,row.perPercentile,row.pbrPercentile,row.financialsAvailable?'있음':'미확보'])];
   const content='\uFEFF'+csvRows.map(row=>row.map(cell).join(',')).join('\r\n');
   const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
   const link=document.createElement('a');link.href=url;link.download=`equity-screen-${mode()}.csv`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 $('search').addEventListener('input', () => { const before = $('company').value; filterCompanies(); if ($('company').value !== before) loadSnapshot(); });
 $('company').addEventListener('change', loadSnapshot);
-$('open-covered-company').addEventListener('click', async () => { $('mode').value = 'live'; initialTicker = '326030'; await changeMode(); showView('dashboard'); });
+$('open-covered-company').addEventListener('click', () => { $('screen-coverage').value='financials'; screenPage=1; showView('screener'); });
 $('refresh').addEventListener('click', loadSnapshot);
-$('forecast-year').addEventListener('change', () => { selectedYear = Number($('forecast-year').value); renderOutlook(); });
-$('watchlist').addEventListener('click', event => { const button = event.target.closest('[data-ticker]'); if (button) openCompany(button.dataset.ticker,currentView==='overview'?'overview':'dashboard'); });
+$('watchlist').addEventListener('click', event => { const button = event.target.closest('[data-ticker]'); if (button) {document.querySelector('.recent-menu').open=false;openCompany(button.dataset.ticker,currentView==='overview'?'overview':'dashboard');} });
+document.querySelector('.brand').addEventListener('click',event=>{event.preventDefault();showView('screener');$('main').scrollIntoView({block:'start'});});
+$('connection-badge').addEventListener('click',()=>{if(currentView!=='screener')document.querySelector('.sources-wrap').open=true;});
 document.querySelectorAll('.navigation a').forEach(link => link.addEventListener('click', () => { if (link.dataset.view) showView(link.dataset.view); document.querySelectorAll('.navigation a').forEach(item => item.classList.toggle('nav-current', item === link)); }));
 const viewButtons = [...document.querySelectorAll('[data-company-view]')];
 viewButtons.forEach((button, index) => {
@@ -435,19 +402,17 @@ viewButtons.forEach((button, index) => {
   });
 });
 $('view-dashboard').addEventListener('click', () => { showView('dashboard', true); $('tab-dashboard').scrollIntoView({ block: 'start' }); });
-$('view-revenue-mix').addEventListener('click', () => { showView('dashboard'); $('revenue-mix-panel').scrollIntoView({ block: 'center' }); $('revenue-mix-panel').focus({ preventScroll: true }); });
+$('view-revenue-mix').addEventListener('click', () => { showView('dashboard'); document.querySelector('.auxiliary-metrics').open=true; $('revenue-mix-panel').scrollIntoView({ block: 'center' }); $('revenue-mix-panel').focus({ preventScroll: true }); });
 for (const id of ['revenue-line', 'profit-type']) $(id).addEventListener('change', render);
 document.querySelectorAll('[data-frequency]').forEach(button => button.addEventListener('click', () => { frequency = button.dataset.frequency; document.querySelectorAll('[data-frequency]').forEach(b => b.setAttribute('aria-pressed', String(b === button))); render(); }));
 $('download').addEventListener('click', () => {
   // Text cells starting with spreadsheet formula characters are escaped.
   const csvCell = value => { let s = String(value ?? ''); if (/^[=+@-]/.test(s)) s = `'${s}`; return `"${s.replaceAll('"', '""')}"`; };
-    const provenance = [`${snapshot.company.name} (${snapshot.company.ticker})`, mode() === 'demo' ? '모든 수치 가상' : '실제 공개자료', snapshot.forecasts.label, snapshot.forecasts.asOf || '추정 기준일 미확인', `금액: ${moneyUnit().label}`, '시세 기준일', snapshot.quote?.asOf || '미확인', '시세 수신시각(KST)', formatSeoulTime(snapshot.quote?.observedAt) || '미확인'];
-  const estimates = forecastRows(snapshot).map(row => [row.year, row.status === 'estimate' ? 'E' : 'A', row.basis, won(row.revenue), won(row.operatingProfit), won(row.netIncome), won(row.netIncomeParent), fmt(row.eps), fmt(row.bps)]);
+    const provenance = [`${snapshot.company.name} (${snapshot.company.ticker})`, mode() === 'demo' ? '모든 수치 가상' : '실제 공개자료', '확정 실적 기준', `금액: ${moneyUnit().label}`, '시세 기준일', snapshot.quote?.asOf || '미확인', '시세 수신시각(KST)', formatSeoulTime(snapshot.quote?.observedAt) || '미확인'];
   const mix = revenueComposition(snapshot);
   const composition = mix.status === 'ok' ? [[], ['최근 분기 매출 구성', mix.period, mix.basis, mix.dimension, mix.sourceLabel, mix.sourceUrl || '', mix.checkedAt || ''], ['항목', `매출액(${moneyUnit().label})`, '비중(%)'], ...mix.segments.map(row => [row.name, won(row.revenue), fmt(row.share, 2)])] : [[], ['최근 분기 매출 구성', mix.reason]];
-  const consensus = snapshot.consensus?.rows?.length ? [[], [snapshot.consensus.label, snapshot.consensus.asOf, snapshot.consensus.source.url], ['연도',`매출액(${moneyUnit().label})`,`영업이익(${moneyUnit().label})`,`순이익(원문 표기, ${moneyUnit().label})`,'EPS(원)','BPS(원)'], ...snapshot.consensus.rows.map(row=>[row.year,won(row.revenue),won(row.operatingProfit),won(row.netIncome),row.eps,row.bps])] : [];
   const sources = (snapshot.sources || []).map(source=>[source.label,source.url]);
-  const content = '\uFEFF' + [provenance, headers, ...tableRows(), [], ['연간 추정실적 · 동일 추정자료 기준'], ['연도', '구분', '기준', '매출액', '영업이익', '순이익', '지배순이익', 'EPS(원)', 'BPS(원)'], ...estimates, ...consensus, ...composition, [], ['자료 출처'], ...sources].map(r => r.map(csvCell).join(',')).join('\r\n');
+  const content = '\uFEFF' + [provenance, headers, ...tableRows(), [], ['실적 기준 월별 밸류에이션'], ['주가 기준일','주가(원)','실적 연도','EPS(원)','PER(배)','BPS(원)','PBR(배)'], ...(snapshot.perBand?.points||[]).map(p=>{const b=snapshot.pbrBand?.points?.find(r=>r.date===p.date);return [p.date,p.price,p.year,p.eps,p.ratio,b?.bps,b?.ratio];}), ...composition, [], ['자료 출처'], ...sources].map(r => r.map(csvCell).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = `snapshot-${snapshot.company.ticker}-${frequency}-${mode()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
