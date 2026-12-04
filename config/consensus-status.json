@@ -1,1 +1,1 @@
-{"schemaVersion": 1, "retired": true, "bundles": {}, "ledger": {}}
+{"schemaVersion":1,"status":"partial","observedAt":"2026-12-04T14:28:23.675371+00:00","counts":{"expectedCompanies":2662,"attemptedCompanies":2662,"updatedCompanies":2659,"failedCompanies":3,"forecastsLoaded":668,"checkedCompanies":2659,"noEstimatesInTable":1991,"failedTotalCompanies":3,"notAttemptedCompanies":0,"pendingCompanies":3},"errorCodes":["financial_schema"],"lastSuccessfulAt":"2026-12-04T14:28:23.675371+00:00"}
