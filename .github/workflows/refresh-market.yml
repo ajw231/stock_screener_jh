@@ -56,6 +56,7 @@ jobs:
           path: |
             config/market-financials.json
             config/market-public.json
+            config/market-details.json
             config/refresh-state.json
             config/refresh-status.json
           retention-days: 2
@@ -78,7 +79,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for file in config/market-financials.json config/market-public.json config/refresh-status.json config/refresh-state.json; do
+          for file in config/market-financials.json config/market-public.json config/market-details.json config/refresh-status.json config/refresh-state.json; do
             if [ -f "$file" ]; then git add "$file"; fi
           done
           if ! git diff --cached --quiet; then

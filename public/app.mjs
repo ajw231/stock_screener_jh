@@ -288,7 +288,8 @@ function renderProfile(mix) {
   $('profile-details').hidden = !details.length;
   $('profile-model').textContent = profile?.businessModel || '확인된 사업 설명을 수집한 뒤 표시합니다.';
   $('profile-businesses').innerHTML = (profile?.businesses || []).map((business, index) => `<div class="business-item"><span class="business-icon mix-color-${index % 6}" aria-hidden="true">${escape(business.name.slice(0, 1))}</span><div><strong>${escape(business.name)}</strong><p>${escape(business.description)}</p></div></div>`).join('') || empty('주요 사업 설명이 아직 없습니다.');
-  $('profile-provenance').innerHTML = `<span>${mode() === 'demo' ? '가상 기업 설명' : profile?.sourceKind === 'listing_metadata' ? '거래소 등록 업종·주요제품' : '공식 자료 요약'}${profile?.checkedAt ? ` · 확인 ${escape(profile.checkedAt)}` : ''}</span>${(profile?.sources || []).map(sourceLink).join(' · ')}`;
+  const profileState = snapshot?.businessCollection?.components?.profile;
+  $('profile-provenance').innerHTML = `<span>${mode() === 'demo' ? '가상 기업 설명' : profile?.sourceKind === 'listing_metadata' ? '거래소 기본 정보 · 상세 설명 미수집' : profile?.sourceKind === 'dart_report_extract' ? 'DART 사업 개요 원문 발췌' : '공식 자료 요약'}${profile?.checkedAt ? ` · 확인 ${escape(profile.checkedAt)}` : ''}</span>${(profile?.sources || []).map(sourceLink).join(' · ')}${profileState?.reason ? `<span>${escape(profileState.reason)}</span>` : ''}`;
   const leader = mix.segments[0];
   $('profile-mix-period').textContent = mix.status === 'ok' ? `${mix.year}년 ${mix.quarter}분기 · ${mix.dimension}` : '최근 분기 매출 구성';
   $('profile-mix-leader').textContent = leader ? `${leader.name} ${fmt(leader.share, 1)}%` : '매출 구성 확인 대기';
@@ -299,7 +300,10 @@ function renderRevenueMix(mix) {
   $('mix-basis').textContent = mix.status === 'ok' ? `${mix.dimension} · ${mix.basis === 'CFS' ? '연결' : '별도'} · 단독 분기` : '연간·누적 매출로 대체하지 않습니다';
   if (mix.status !== 'ok') {
     $('revenue-mix').innerHTML = empty(loading ? '매출 구성을 불러오는 중입니다.' : mix.reason);
-    $('mix-source').textContent = '분기보고서·회사 IR의 매출 구성 자료를 확인한 뒤 표시합니다.';
+    const source = snapshot?.businessCollection?.latestReport;
+    $('mix-source').innerHTML = source ? sourceLink(source) : '전체 종목을 같은 절차로 순차 수집합니다.';
+    const tables = snapshot?.revenueDisclosures || [];
+    if(tables.length) $('revenue-mix').innerHTML += `<details><summary>공시 매출표 보기</summary><p>아래 표는 최신 단독 분기 비중으로 검증되지 않은 원문 수치입니다.</p>${tables.map(table=>`<p>${escape(table.periodEnd)} · ${escape(({ytd:'누적',annual:'연간',quarter:'분기',unconfirmed:'기간 검증 필요'})[table.periodType] || '기간 검증 필요')} · ${table.basis==='CFS'?'연결':table.basis==='OFS'?'별도':'회계 기준 미확인'} · ${moneyUnit().label}</p><table><thead><tr><th>항목</th><th>매출액</th></tr></thead><tbody>${(table.segments || []).map(row=>`<tr><td>${escape(row.name)}</td><td>${won(row.revenue)}</td></tr>`).join('')}</tbody></table>`).join('')}</details>`;
     return;
   }
   const colors = ['#3976ee', '#14a6a0', '#7657d5', '#df8a19', '#e45f81', '#5eb8ec'];
@@ -375,8 +379,8 @@ function render() {
   renderWatchlist(); renderOutlook(); renderConnection(); renderConsensus();
   const mix = revenueComposition(snapshot);
   renderProfile(mix); renderRevenueMix(mix);
-  $('revenue-mix-panel').hidden = mix.status !== 'ok';
-  $('view-revenue-mix').hidden = mix.status !== 'ok';
+  $('revenue-mix-panel').hidden = false;
+  $('view-revenue-mix').hidden = false;
   $('data-table').innerHTML = `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${tableRows().map(r => `<tr>${r.map(v => `<td>${escape(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   $('issues').textContent = error || (snapshot?.issues || []).join(' / ');
   $('updated').textContent = demo ? snapshot?.capturedAt ? `샘플 기준 ${formatSeoulTime(snapshot.capturedAt) || '미확인'} KST` : '가상 데이터' : `${snapshot?.checkedAt ? `공개자료 확인 ${snapshot.checkedAt} · ` : ''}${update.text}`;

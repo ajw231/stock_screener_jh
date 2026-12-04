@@ -93,7 +93,7 @@ def _transport(endpoint, params):
         body = response.read(100 * 1024 * 1024 + 1)
     if len(body) > 100 * 1024 * 1024:
         raise DartError("response_too_large", "DART 응답 크기가 허용 범위를 초과했습니다.")
-    return body if endpoint == "corpCode.xml" else json.loads(body)
+    return body if endpoint in {"corpCode.xml", "document.xml"} else json.loads(body)
 
 
 class DartClient:
@@ -103,7 +103,7 @@ class DartClient:
         self.calls = 0
 
     def get(self, endpoint, **params):
-        if endpoint not in {"corpCode.xml", "list.json", "fnlttSinglAcntAll.json"}:
+        if endpoint not in {"corpCode.xml", "document.xml", "list.json", "fnlttSinglAcntAll.json"}:
             raise DartError("endpoint", "허용되지 않은 DART 조회입니다.")
         for attempt in range(3):
             self.sleep(0.25)
@@ -129,7 +129,7 @@ class DartClient:
                 raise
             except Exception:
                 raise DartError("response", "DART 응답을 읽지 못했습니다.") from None
-            if endpoint == "corpCode.xml":
+            if endpoint in {"corpCode.xml", "document.xml"}:
                 if not isinstance(value, bytes):
                     raise DartError("schema", "DART 기업 고유번호 파일 형식이 다릅니다.")
                 if value.startswith(b"PK"):

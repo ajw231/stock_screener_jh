@@ -18,6 +18,7 @@ spec.loader.exec_module(module)
 
 class PublicCollectionTests(unittest.TestCase):
     def setUp(self):
+        (ROOT / 'deliverables').mkdir(parents=True, exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(dir=ROOT / 'deliverables')
         self.root = Path(self.temp.name)
         (self.root / 'config').mkdir()
@@ -63,6 +64,28 @@ class PublicCollectionTests(unittest.TestCase):
         self.assertFalse(result['publishable'])
         self.assertEqual(result['errorCodes'], ['invalid_ticker'])
         self.assertEqual(result['nextState'], {'offset': 1})
+    def test_provider_cursors_are_independent_when_other_provider_stops(self):
+        self.write('refresh-state', {'dart': {'cursor': '2026-12-01'}, 'naver': {'offset': 1}, 'details': {'offset': 7}})
+        def details(root, key, today, **kwargs):
+            self.assertEqual(kwargs['state'], {'offset': 7})
+            self.assertEqual(kwargs['max_seconds'], 120)
+            return {'publishable': True, 'status': 'partial', 'nextState': {'offset': 8}, 'counts': {'profilesLoaded': 1}}
+        report, code = self.collect(api_key='a'*40, details_collector=details)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.read('refresh-state')['details'], {'offset': 8})
+        def blocked(*args, **kwargs):
+            return {'publishable': False, 'status': 'failed', 'errorCodes': ['rate_limited']}
+        _, code = module.collect(self.root, api_key='a'*40, skip_details=True, collector=blocked)
+        self.assertEqual(code, 1)
+        self.assertEqual(self.read('refresh-state')['details'], {'offset': 8})
+        self.assertEqual(self.read('refresh-state')['dart'], {'cursor': '2026-12-01'})
+        def resumed(root, key, today, **kwargs):
+            self.assertEqual(kwargs['max_seconds'], 240)
+            self.assertEqual(kwargs['state'], {'offset': 8})
+            return {'publishable': True, 'status': 'partial', 'nextState': {'offset': 9}, 'counts': {'profilesLoaded': 2}}
+        _, code = self.collect(api_key='a'*40, skip_naver=True, details_collector=resumed)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.read('refresh-state')['details'], {'offset': 9})
 
 
 if __name__ == '__main__':

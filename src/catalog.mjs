@@ -2,6 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { publicSnapshot } from './public-snapshots.mjs';
 import { dashboard, finite, growth, samePeriodPrevious } from './metrics.mjs';
+import { revenueComposition } from '../public/company-model.mjs';
 
 const config = name => new URL(`../config/${name}.json`, import.meta.url);
 const read = (name, fallback) => existsSync(fileURLToPath(config(name))) ? JSON.parse(readFileSync(config(name), 'utf8')) : fallback;
@@ -10,6 +11,7 @@ export const universe = read('market-universe', { complete:false, companies:refe
 const financials = read('market-financials', { bundles:{} });
 const quotes = read('market-quotes', { quotes:{} });
 const publicMarket = read('market-public', { bundles:{} });
+const reportDetails = read('market-details', { bundles:{} });
 const actualEps = read('market-eps', { bundles:{} });
 export const refreshStatus = read('refresh-status', {status:'not_configured',lastSuccessfulAt:null,sources:{}});
 export const companies = universe.companies.map(company => ({ ...references.find(row=>row.ticker===company.ticker), ...company,
@@ -52,6 +54,7 @@ export function companySnapshot(company, store, details = {}) {
     return supplement ? {...row,eps:supplement.eps,epsSource:supplement.epsSource || supplement.source,epsShareBasis:supplement.epsShareBasis || supplement.shareBasis || 'reported',epsObservedAt:supplement.observedAt || supplement.asOf} : row;
   });
   const forecasts = web.forecasts || data.forecasts || noForecasts();
+  const report = reportDetails.bundles[company.ticker] || {};
   const result = {
     ...data, company:{...company,basis}, mode:'live',capturedAt:data.capturedAt || null,refresh:refreshStatus,
     quote,
@@ -60,8 +63,11 @@ export function companySnapshot(company, store, details = {}) {
     prices:web.prices || [],priceBasis:web.priceBasis || null,corporateActions:web.corporateActions || [],
     publicSource:{label:'네이버 증권',url:`https://stock.naver.com/domestic/stock/${company.ticker}/info`},
     publicCollection:{status:web.status || 'not_collected',components:web.componentStatus || {},errors:web.componentErrors || []},
-    profile:data.profile || details[company.ticker]?.profile || web.profile || listingProfile(company),
-    revenueMix:data.revenueMix || details[company.ticker]?.revenueMix || null,
+    profile:report.profile || data.profile || details[company.ticker]?.profile || web.profile || listingProfile(company),
+    revenueMix:report.revenueMix || data.revenueMix || details[company.ticker]?.revenueMix || null,
+    businessCollection:{components:report.components || {profile:{status:'not_collected'},revenueMix:{status:'not_collected'}},
+      attemptedAt:report.attemptedAt || null,latestReport:report.latestReport || null,period:report.period || null},
+    revenueDisclosures:report.disclosures || [],
     issues:[...(data.issues || []).filter(issue=>!web.forecasts || !issue.startsWith('보조 전망은')), ...(!data.financials?.length ? ['공시 일괄 자료에서 지원되는 원화 재무제표를 확보하지 못했습니다. 신규 상장·외화 보고 기업 등은 개별 공시 확인이 필요합니다.'] : [])]
   };
   return dashboard(result,store.history('live',company.ticker));
@@ -78,8 +84,8 @@ export function screenRow(snapshot) {
     opm:latest?.opm ?? null,revenueYoy:latest?.revenueYoy ?? null,operatingYoy:growth(latest?.operatingProfit,previous?.operatingProfit).value,
     marketCap:snapshot.quote?.marketCap ?? null,quoteAsOf:snapshot.quote?.asOf || null,quoteObservedAt:snapshot.quote?.observedAt || null,
     per:snapshot.valuation?.per ?? null,pbr:null,valuationBasis:snapshot.valuation?.per!=null ? 'annual_actual' : null,valuationYear:snapshot.valuation?.year ?? null,financialsAvailable:financialsAvailable(snapshot),
-    consensusAvailable:!!snapshot.forecasts?.rows?.some(row=>row.status==='estimate') || !!snapshot.consensus?.rows?.length,profileAvailable:!!snapshot.profile,
-    revenueMixAvailable:!!snapshot.revenueMix,financialsAsOf:snapshot.checkedAt || null};
+    consensusAvailable:!!snapshot.forecasts?.rows?.some(row=>row.status==='estimate') || !!snapshot.consensus?.rows?.length,profileAvailable:!!snapshot.profile && snapshot.profile.sourceKind!=='listing_metadata',
+    revenueMixAvailable:revenueComposition(snapshot).status==='ok',financialsAsOf:snapshot.checkedAt || null};
 }
 
 export function marketScreen(list, store, details) {

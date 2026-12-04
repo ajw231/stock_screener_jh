@@ -1,11 +1,11 @@
-name: Fill prices and consensus
+name: Fill all company data
 
 on:
   workflow_dispatch:
     inputs:
       tickers:
-        description: 'Priority tickers (comma separated)'
-        default: '003230,005930,000660,326030'
+        description: 'Optional diagnostic tickers; leave blank for the entire market'
+        default: ''
         type: string
       batches:
         description: 'Resumable 4-minute batches (1-12)'
@@ -34,20 +34,27 @@ jobs:
         with:
           python-version: '3.12'
       - name: Validate collector before network requests
-        run: python -m unittest discover -s test -p 'test_*public*.py'
+        run: |
+          python -m unittest discover -s test -p 'test_public_collection.py'
+          python -m unittest discover -s test -p 'test_report_details.py'
+      - name: Check DART key for business details
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python -c "import os,sys; ok=bool(os.environ.get('DART_API_KEY')); print('DART key present' if ok else 'Add DART_API_KEY in Actions Secrets'); sys.exit(not ok)"
       - name: Collect and save each bounded batch
         env:
           PRIORITY_TICKERS: ${{ inputs.tickers }}
           BATCHES: ${{ inputs.batches }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           PYTHONUNBUFFERED: '1'
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
         shell: bash
         run: |
           [[ "$BATCHES" =~ ^(1|3|6|12)$ ]] || exit 1
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           save_checkpoint() {
-            for file in config/market-public.json config/refresh-state.json config/refresh-status.json; do
+            for file in config/market-public.json config/market-details.json config/refresh-state.json config/refresh-status.json; do
               if [[ -f "$file" ]]; then git add -- "$file"; fi
             done
             if ! git diff --cached --quiet; then
@@ -55,18 +62,36 @@ jobs:
               git push origin "HEAD:$DEFAULT_BRANCH"
             fi
           }
-          stop=0
+          naver_stopped=0
+          details_stopped=0
           if [[ -n "$PRIORITY_TICKERS" ]]; then
-            python scripts/collect-public.py --tickers "$PRIORITY_TICKERS" --seconds 240 || stop=1
+            python scripts/collect-public.py --tickers "$PRIORITY_TICKERS" --seconds 240 || true
             save_checkpoint
           fi
           for ((batch=1;batch<=BATCHES;batch++)); do
-            if [[ "$stop" == 1 ]]; then break; fi
+            read -r nav_stop dart_stop < <(python - <<'PY'
+          import json
+          from pathlib import Path
+          file = Path('config/refresh-status.json')
+          sources = json.loads(file.read_text()) .get('sources', {}) if file.exists() else {}
+          n = set(sources.get('naver', {}).get('errorCodes', []))
+          d = set(sources.get('details', {}).get('errorCodes', []))
+          print(int(bool(n & {'public_access_blocked','rate_limited','public_batch_stopped'})), int(bool(d & {'010','011','012','020','901'})))
+          PY
+            )
+            if [[ "$batch" -gt 1 || -n "$PRIORITY_TICKERS" ]]; then
+              if [[ "$nav_stop" == 1 ]]; then naver_stopped=1; fi
+              if [[ "$dart_stop" == 1 ]]; then details_stopped=1; fi
+            fi
+            if [[ "$naver_stopped" == 1 && "$details_stopped" == 1 ]]; then break; fi
+            options=(--seconds 240)
+            if [[ "$naver_stopped" == 1 ]]; then options+=(--skip-naver); fi
+            if [[ "$details_stopped" == 1 ]]; then options+=(--skip-details); fi
             echo "Collecting batch $batch/$BATCHES"
-            python scripts/collect-public.py --seconds 240 || stop=1
+            python scripts/collect-public.py "${options[@]}" || true
             save_checkpoint
           done
-          if [[ "$stop" == 1 ]]; then echo '::warning::Collection stopped. Check source errors in the summary; saved data is preserved.'; fi
+          if [[ "$naver_stopped" == 1 || "$details_stopped" == 1 ]]; then echo '::warning::A provider stopped. Check per-source errors; successful fields and progress are saved.'; fi
       - name: Write source coverage summary
         if: always()
         run: |
@@ -75,13 +100,14 @@ jobs:
           from pathlib import Path
           status = Path('config/refresh-status.json')
           data = json.loads(status.read_text()) if status.exists() else {}
-          naver = data.get('sources', {}).get('naver', {})
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as output:
-              output.write('## Public data coverage\n\n')
-              output.write('| Item | Companies |\n|---|---:|\n')
-              for key, value in naver.get('counts', {}).items():
-                  output.write(f'| {key} | {value} |\n')
-              output.write('\nErrors: ' + ', '.join(naver.get('errorCodes', [])) + '\n')
+              output.write('## All-company coverage\n\nA green build does not mean every company has every field.\n\n')
+              for name in ('naver', 'details'):
+                  source = data.get('sources', {}).get(name, {})
+                  output.write('### ' + name + '\n\n| Item | Companies |\n|---|---:|\n')
+                  for key, value in source.get('counts', {}).items():
+                      output.write(f'| {key} | {value} |\n')
+                  output.write('\nErrors: ' + ', '.join(source.get('errorCodes', [])) + '\n\n')
           PY
       - uses: actions/upload-artifact@v7.0.2
         if: always()

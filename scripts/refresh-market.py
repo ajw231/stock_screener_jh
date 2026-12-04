@@ -21,6 +21,9 @@ SAFE_ERROR_CODES = frozenset(('010', '011', '012', '013', '014', '020', '021', '
     'invalid_price_history', 'empty_price_history', 'conflicting_prices', 'ticker_mismatch',
     'invalid_ticker', 'invalid_previous_data', 'market_cap_unavailable', 'market_cap_schema', 'price_encoding', 'component_error', 'local_error', 'budget_exhausted'))
 
+SAFE_ERROR_CODES = SAFE_ERROR_CODES | {'document_format', 'detail_parser_error'}
+
+
 def read_json(path, fallback):
     return json.loads(path.read_text('utf-8')) if path.exists() else fallback
 
@@ -64,7 +67,7 @@ def safe_result(result):
     clean['errorCodes'] = sorted({code for code in codes if isinstance(code, str) and code in SAFE_ERROR_CODES})
     return clean
 
-def refresh_market(root, env, *, dart_refresh=None, naver_refresh=None, now=None, limit=400):
+def refresh_market(root, env, *, dart_refresh=None, naver_refresh=None, now=None, limit=400, details_refresh=None):
     root = Path(root)
     now = now or datetime.now(timezone.utc)
     as_of = now.astimezone(KST).date().isoformat()
@@ -118,10 +121,19 @@ def refresh_market(root, env, *, dart_refresh=None, naver_refresh=None, now=None
             if isinstance(cursor, int) and not isinstance(cursor, bool) and 0 <= cursor < 1_000_000:
                 state['naver'] = {'offset': cursor}
     results['naver'] = safe_result(result)
+    if details_refresh is not None:
+        try:
+            result = details_refresh(root, env.get('DART_API_KEY'), as_of, state=state.get('details', {}), limit=limit)
+        except Exception:
+            result = {'status': 'failed', 'publishable': False, 'errorCodes': ['detail_parser_error']}
+        if result.get('publishable'):
+            successful.append('details')
+            state['details'] = result['nextState']
+        results['details'] = safe_result(result)
     # Every source retains its own last successful timestamp.
     for source, result in results.items():
         result['lastSuccessfulAt'] = attempted_at if source in successful else previous_status.get('sources', {}).get(source, {}).get('lastSuccessfulAt')
-    overall = 'ok' if len(successful) == 2 else 'partial' if successful else 'failed'
+    overall = 'ok' if len(successful) == len(results) else 'partial' if successful else 'failed'
     if any(value.get('status') == 'partial' for value in results.values()) and overall == 'ok':
         overall = 'partial'
     status = {'schemaVersion': 1, 'status': overall, 'lastAttemptAt': attempted_at,
@@ -151,7 +163,8 @@ def main():
         configured = configuration(env)
         print(json.dumps({'configured': configured, 'note': 'Only presence checked; credentials have not been authenticated.'}))
         return 0 if configured['dart'] else 2
-    result, code = refresh_market(args.root, env, limit=None if args.full else max(1, args.limit))
+    from refresh_details import refresh_details
+    result, code = refresh_market(args.root, env, limit=None if args.full else max(1, args.limit), details_refresh=refresh_details)
     print(json.dumps(result, ensure_ascii=False), flush=True)
     return code
 

@@ -7,6 +7,7 @@ const required = [
   'package.json', 'scripts/export-preview.mjs', 'scripts/check-static.mjs',
   'scripts/refresh-market.py', 'scripts/refresh_dart.py', 'scripts/refresh_naver.py',
   'scripts/collect-public.py', 'src/estimate-valuation.mjs', 'public/chart-model.mjs',
+  'scripts/report_details.py', 'scripts/refresh_details.py',
   'public/index.html', 'public/styles.css', 'public/app.mjs',
   'public/forecast-model.mjs', 'public/company-model.mjs', 'public/screener-model.mjs',
   'public/update-model.mjs', 'public/per-band-model.mjs',

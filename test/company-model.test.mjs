@@ -51,3 +51,12 @@ test('profit switch binds each series to its corresponding margin and preserves 
   assert.equal(profitSeries('netIncomeParent').margin, 'parentNpm');
   assert.equal(profitSeries('netIncomeParent').key, 'netIncomeParent');
 });
+test('failed latest collection cannot advertise retained composition as current', () => {
+  for(const status of ['failed','needs_review','no_report']) {
+    const bundle=sample();
+    bundle.businessCollection={components:{revenueMix:{status,reason:'최신 공시 확인 필요'}}};
+    assert.equal(revenueComposition(bundle).status,'unavailable');
+    assert.equal(revenueComposition(bundle).reason,'최신 공시 확인 필요');
+  }
+  assert.match(revenueComposition({company:{basis:'CFS'},businessCollection:{components:{revenueMix:{status:'not_collected'}}}}).reason,/아직 수집하지 못/);
+});

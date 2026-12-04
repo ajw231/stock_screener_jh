@@ -11,7 +11,9 @@ export function profitSeries(type) {
 export function revenueComposition(snapshot) {
   const missing = reason => ({ status: 'unavailable', reason, segments: [] });
   const mix = snapshot?.revenueMix;
-  if (!mix) return missing('최근 단독 분기의 매출 구성 자료가 아직 없습니다.');
+  const collection = snapshot?.businessCollection?.components?.revenueMix;
+  if(collection && !['collected','not_collected'].includes(collection.status)) return missing(collection.reason || '최근 공시의 매출 구성을 확인하고 있습니다.');
+  if (!mix) return missing(collection?.status==='not_collected' ? '전체 종목 순차 수집 대상입니다. 이 기업의 공시 매출 구성은 아직 수집하지 못했습니다.' : '최근 단독 분기의 매출 구성 자료가 아직 없습니다.');
   if (!['verified', 'demo'].includes(mix.status) || (snapshot.mode !== 'demo' && mix.status === 'demo')) return missing('검증된 매출 구성 자료가 필요합니다.');
   if (!Number.isInteger(mix.year) || ![1, 2, 3, 4].includes(mix.quarter) || mix.period !== `${mix.year}Q${mix.quarter}` || mix.periodType !== 'quarter') return missing('단독 분기 자료가 필요합니다. 누적 수치를 분기 비중으로 표시하지 않습니다.');
   if (mix.basis !== snapshot.company.basis || mix.currency !== 'KRW' || mix.measure !== 'externalRevenue') return missing('매출 구성의 회계 기준·통화·외부고객 매출 기준을 확인해야 합니다.');
