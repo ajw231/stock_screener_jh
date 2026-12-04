@@ -1,4 +1,5 @@
 import { actualValuation } from './actual-valuation.mjs';
+import { estimateValuation } from './estimate-valuation.mjs';
 export const finite = n => typeof n === 'number' && Number.isFinite(n);
 export function number(value) {
   if (value === null || value === undefined || String(value).trim() === '') return null;
@@ -48,5 +49,5 @@ export function forecastGrowth(snapshot, years = [2027, 2028]) {
   });
 }
 export function dashboard(bundle, history = []) {
-  return { ...bundle, financials: enrichFinancials(bundle.financials || []), ...actualValuation(bundle), valuationHistory: [], forecastGrowth: forecastGrowth(bundle.forecasts) };
+  return { ...bundle, financials: enrichFinancials(bundle.financials || []), ...actualValuation(bundle), ...estimateValuation(bundle), valuationHistory: [], forecastGrowth: forecastGrowth(bundle.forecasts) };
 }

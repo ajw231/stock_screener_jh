@@ -1,0 +1,100 @@
+name: Fill prices and consensus
+
+on:
+  workflow_dispatch:
+    inputs:
+      tickers:
+        description: 'Priority tickers (comma separated)'
+        default: '003230,005930,000660,326030'
+        type: string
+      batches:
+        description: 'Resumable 4-minute batches (1-12)'
+        default: '6'
+        type: choice
+        options: ['1', '3', '6', '12']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: market-refresh-pages
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Validate collector before network requests
+        run: python -m unittest discover -s test -p 'test_*public*.py'
+      - name: Collect and save each bounded batch
+        env:
+          PRIORITY_TICKERS: ${{ inputs.tickers }}
+          BATCHES: ${{ inputs.batches }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PYTHONUNBUFFERED: '1'
+        shell: bash
+        run: |
+          [[ "$BATCHES" =~ ^(1|3|6|12)$ ]] || exit 1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          save_checkpoint() {
+            for file in config/market-public.json config/refresh-state.json config/refresh-status.json; do
+              if [[ -f "$file" ]]; then git add -- "$file"; fi
+            done
+            if ! git diff --cached --quiet; then
+              git commit -m 'Save public data collection checkpoint [skip ci]'
+              git push origin "HEAD:$DEFAULT_BRANCH"
+            fi
+          }
+          stop=0
+          if [[ -n "$PRIORITY_TICKERS" ]]; then
+            python scripts/collect-public.py --tickers "$PRIORITY_TICKERS" --seconds 240 || stop=1
+            save_checkpoint
+          fi
+          for ((batch=1;batch<=BATCHES;batch++)); do
+            if [[ "$stop" == 1 ]]; then break; fi
+            echo "Collecting batch $batch/$BATCHES"
+            python scripts/collect-public.py --seconds 240 || stop=1
+            save_checkpoint
+          done
+          if [[ "$stop" == 1 ]]; then echo '::warning::Collection stopped. Check source errors in the summary; saved data is preserved.'; fi
+      - name: Write source coverage summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          status = Path('config/refresh-status.json')
+          data = json.loads(status.read_text()) if status.exists() else {}
+          naver = data.get('sources', {}).get('naver', {})
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as output:
+              output.write('## Public data coverage\n\n')
+              output.write('| Item | Companies |\n|---|---:|\n')
+              for key, value in naver.get('counts', {}).items():
+                  output.write(f'| {key} | {value} |\n')
+              output.write('\nErrors: ' + ', '.join(naver.get('errorCodes', [])) + '\n')
+          PY
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: public-collection-report
+          path: config/refresh-status.json
+          retention-days: 14
+
+  publish:
+    needs: collect
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/publish-site.yml
+    secrets: inherit

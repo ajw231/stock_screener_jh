@@ -6,13 +6,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const required = [
   'package.json', 'scripts/export-preview.mjs', 'scripts/check-static.mjs',
   'scripts/refresh-market.py', 'scripts/refresh_dart.py', 'scripts/refresh_naver.py',
+  'scripts/collect-public.py', 'src/estimate-valuation.mjs', 'public/chart-model.mjs',
   'public/index.html', 'public/styles.css', 'public/app.mjs',
   'public/forecast-model.mjs', 'public/company-model.mjs', 'public/screener-model.mjs',
   'public/update-model.mjs', 'public/per-band-model.mjs',
   'config/companies.json', 'config/company-details.json', 'config/market-universe.json',
   'config/market-financials.json', 'config/market-eps.json',
   'test/fixtures/market-baseline-2026-12-02.json',
-  '.github/workflows/publish-site.yml', '.github/workflows/refresh-market.yml'
+  '.github/workflows/publish-site.yml', '.github/workflows/refresh-market.yml', '.github/workflows/collect-public.yml'
 ];
 const missing = new Set(required.filter(name => !existsSync(path.join(root, name))));
 const visit = dir => existsSync(dir) ? readdirSync(dir, {withFileTypes:true}).flatMap(item =>

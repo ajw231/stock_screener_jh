@@ -312,7 +312,7 @@ def _write(path, payload):
 
 
 def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=time.sleep, now=None, request_interval=0.35,
-                  max_seconds=300, clock=time.monotonic):
+                  max_seconds=300, clock=time.monotonic, only_tickers=None):
     """Refresh a rotating batch; limit=None means every registered issuer.
 
     fetcher(url)-> dict/bytes/str. Existing successful components survive another
@@ -349,6 +349,10 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
         start %= len(tickers)
         batch_size = len(tickers) if limit is None else min(len(tickers), max(1, int(limit)))
         selected = (tickers[start:] + tickers[:start])[:batch_size]
+        if only_tickers is not None:
+            selected = list(dict.fromkeys(_ticker(value) for value in only_tickers))
+            if not selected or any(value not in tickers for value in selected):
+                raise PublicDataError('invalid_ticker')
         transport = fetcher or _fetch
         errors, consecutive, aborted = set(), 0, False
         completed = 0
@@ -384,6 +388,7 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
             bundle = copy.deepcopy(updated['bundles'].get(ticker) or {})
             observed_at = _observed(now)
             successes, local_errors, quote_updated = 0, [], False
+            component_status = copy.deepcopy(bundle.get('componentStatus', {}))
             requests = [
                 ('annual', f'https://m.stock.naver.com/api/stock/{ticker}/finance/annual'),
                 ('quote', f'https://m.stock.naver.com/api/stock/{ticker}/basic'),
@@ -407,9 +412,11 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
                         bundle['priceBasis'] = 'provider_unspecified'
                         counts['pricesUpdated'] += 1
                     successes += 1
+                    component_status[component] = {'status': 'ok', 'observedAt': observed_at}
                 except PublicDataError as exc:
                     errors.add(exc.code)
                     local_errors.append({'component': component, 'code': exc.code})
+                    component_status[component] = {'status': 'failed', 'code': exc.code, 'attemptedAt': observed_at}
                     if exc.fatal:
                         aborted = True
                         break
@@ -417,6 +424,7 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
                     # Keep already parsed components; never expose exception text.
                     errors.add('component_error')
                     local_errors.append({'component': component, 'code': 'component_error'})
+                    component_status[component] = {'status': 'failed', 'code': 'component_error', 'attemptedAt': observed_at}
             if quote_updated:
                 # Basic quotes often omit capitalization. The optional public
                 # integration payload uses explicit Korean units; failure here
@@ -438,7 +446,7 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
                     counts['marketCapsUpdated'] += 1
             if successes:
                 bundle.update({'source': source(ticker), 'checkedAt': as_of, 'observedAt': observed_at,
-                    'componentErrors': local_errors, 'status': 'partial' if local_errors else 'ok'})
+                    'componentErrors': local_errors, 'componentStatus': component_status, 'status': 'partial' if local_errors else 'ok'})
                 updated['bundles'][ticker] = bundle
                 counts['updatedCompanies'] += 1
                 consecutive = 0
@@ -462,7 +470,7 @@ def refresh_naver(root, as_of, *, fetcher=None, state=None, limit=400, sleep=tim
             'note': '무료 공개 화면 기반 자료입니다. 공개되지 않은 전망은 만들지 않으며 시세·EPS의 주식수 조정 기준은 미확인입니다.'})
         _write(path, updated)
         return {**result, 'status': 'partial' if partial else 'ok', 'changed': True, 'publishable': True,
-            'nextState': {'offset': (start + completed) % len(tickers)},
+            'nextState': {'offset': start if only_tickers is not None else (start + completed) % len(tickers)},
             'errorCodes': sorted(errors), 'pendingCompanies': len(tickers) - counts['attemptedCompanies']}
     except PublicDataError as exc:
         result['errorCodes'] = [exc.code]

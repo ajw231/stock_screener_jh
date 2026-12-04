@@ -20,7 +20,7 @@ test('market, query, industry and coverage filters combine without dropping nonc
   assert.equal(screenRows(rows,{market:'KOSDAQ'}).length,2);
   assert.equal(screenRows(rows,{market:'KOSDAQ',coverage:'missing'})[0].ticker,'000003');
   assert.equal(screenRows(rows,{query:' 000001 ',sector:'제조',coverage:'consensus'}).length,1);
-  assert.equal(screenRows(rows,{query:'테스트',market:'KOSPI',capMin:100,capMax:100}).length,1);
+  assert.equal(screenRows(rows,{query:'테스트',market:'KOSPI',capMin:10,capMax:10}).length,1);
   assert.equal(coverageStats(rows).financials,3);
   assert.equal(coverageStats(rows).total,4);
   assert.equal(screenRows([{...rows[0],ticker:'0175C0'}],{query:'0175c0'})[0].ticker,'0175C0');

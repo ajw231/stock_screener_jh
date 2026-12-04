@@ -11,6 +11,15 @@ export function forecastYears(snapshot) {
   return [...new Set(forecastRows(snapshot).filter(row => row.status === 'estimate').map(row => row.year))].slice(0,3);
 }
 
+// Keep unknown-basis estimates visible in a separate, same-source outlook chart.
+export function outlookDisplayRows(snapshot) {
+  const rows=forecastRows(snapshot);
+  const ratio=(a,b)=>finite(a)&&finite(b)&&b>0?a/b*100:null;
+  return rows.map(row=>({...row,label:`${String(row.year).slice(2)}${row.status==='estimate'?'E':'A'}`,
+    revenueYoy:compareForecast(rows,row.year,'revenue').value,
+    opm:ratio(row.operatingProfit,row.revenue),npm:ratio(row.netIncome,row.revenue)}));
+}
+
 export function compareForecast(rows, year, key) {
   const current = rows.find(row => row.year === year && row.status === 'estimate');
   const previous = current && rows.find(row => row.year === year - 1 && row.basis === current.basis && row.currency === current.currency);

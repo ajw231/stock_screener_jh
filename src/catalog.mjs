@@ -59,6 +59,7 @@ export function companySnapshot(company, store, details = {}) {
     financials:records,forecasts,consensus:web.forecasts?.sourceKind==='market_consensus' ? web.forecasts : data.consensus || null,
     prices:web.prices || [],priceBasis:web.priceBasis || null,corporateActions:web.corporateActions || [],
     publicSource:{label:'네이버 증권',url:`https://stock.naver.com/domestic/stock/${company.ticker}/info`},
+    publicCollection:{status:web.status || 'not_collected',components:web.componentStatus || {},errors:web.componentErrors || []},
     profile:data.profile || details[company.ticker]?.profile || web.profile || listingProfile(company),
     revenueMix:data.revenueMix || details[company.ticker]?.revenueMix || null,
     issues:[...(data.issues || []).filter(issue=>!web.forecasts || !issue.startsWith('보조 전망은')), ...(!data.financials?.length ? ['공시 일괄 자료에서 지원되는 원화 재무제표를 확보하지 못했습니다. 신규 상장·외화 보고 기업 등은 개별 공시 확인이 필요합니다.'] : [])]

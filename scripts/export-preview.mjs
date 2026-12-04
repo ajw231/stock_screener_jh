@@ -8,7 +8,7 @@ import { Store } from '../src/store.mjs';
 // A company snapshot is fetched only when its detail is opened; no collected DB,
 // credentials, or raw API responses are copied into this output.
 const modelInline = (filename, names) => {
-  const code = readFileSync(path.join(ROOT,'public',filename),'utf8').replace(/^export function /gm,'function ');
+  const code = readFileSync(path.join(ROOT,'public',filename),'utf8').replace(/^import[^\n]+\n/gm,'').replace(/^export function /gm,'function ');
   return `const {${names.join(',')}}=(()=>{${code};return {${names.join(',')}};})();`;
 };
 const atomicWrite = (file, content) => {
@@ -57,7 +57,8 @@ export function exportPreview({siteBuild=false,directory,requestData}={}) {
     }
   }
   const models = [
-    modelInline('forecast-model.mjs',['forecastRows','forecastYears','compareForecast','annualDisplayRows']),
+    modelInline('chart-model.mjs',['amountUnit','niceScale','financialChart','companyLogo']),
+    modelInline('forecast-model.mjs',['forecastRows','forecastYears','compareForecast','annualDisplayRows','outlookDisplayRows']),
     modelInline('company-model.mjs',['profitSeries','revenueComposition']),
     modelInline('screener-model.mjs',['screenRows','pageRows','coverageStats','ttmPer']),
     modelInline('update-model.mjs',['refreshSummary','formatSeoulTime','quoteTimeLabel']),

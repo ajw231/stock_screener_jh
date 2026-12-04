@@ -1,12 +1,15 @@
-import { forecastRows, forecastYears, compareForecast, annualDisplayRows } from './forecast-model.mjs';
+import { forecastRows, forecastYears, compareForecast, annualDisplayRows, outlookDisplayRows } from './forecast-model.mjs';
 import { profitSeries, revenueComposition } from './company-model.mjs';
 import { screenRows, pageRows, coverageStats, ttmPer } from './screener-model.mjs';
 import { refreshSummary, formatSeoulTime, quoteTimeLabel } from './update-model.mjs';
 import { renderPerBand } from './per-band-model.mjs';
+import { amountUnit, financialChart, companyLogo } from './chart-model.mjs';
 const $ = id => document.getElementById(id);
 const finite = n => typeof n === 'number' && Number.isFinite(n);
 const fmt = (n, digits = 0) => finite(n) ? n.toLocaleString('ko-KR', { maximumFractionDigits: digits }) : '—';
-const won = n => finite(n) ? fmt(n / 1e8, 1) : '—';
+const moneyUnit = () => amountUnit(snapshot);
+const won = n => finite(n) ? fmt(n / moneyUnit().divisor, moneyUnit().digits) : '—';
+const screenAmount = n => finite(n) ? fmt(n / 1e9, 1) : '—';
 const percent = n => finite(n) ? `${n > 0 ? '+' : ''}${fmt(n, 1)}%` : '—';
 const escape = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ratio = (a, b) => finite(a) && finite(b) && b > 0 ? a / b * 100 : null;
@@ -98,50 +101,11 @@ function displayRows() {
   if (frequency === 'quarterly') return actual.slice(-12).map(r => ({ ...r, label: `${String(r.year).slice(2)}Q${r.quarter}` }));
   return annualDisplayRows(snapshot);
 }
-function range(values) {
-  const all = values.filter(finite);
-  if (!all.length) return [0, 1];
-  let min = Math.min(0, ...all), max = Math.max(0, ...all);
-  if (max === min) return [0, 1];
-  const pad = (max - min) * .12;
-  return [min < 0 ? min - pad : 0, max > 0 ? max + pad : 0];
-}
-// Bar and line axes are independent and explicitly labelled. Missing data produces a gap.
-function chart(rows, barKey, lineKey, { lineUnit = '%', lineName = '', barName = '', lineOnly = false } = {}) {
-  if (!rows.some(r => finite(r[barKey]) || finite(r[lineKey]))) return empty('수집된 원자료에서 해당 지표를 확인할 수 없습니다.');
-  const w = 430, h = 210, left = 49, right = 43, top = 21, bottom = 29;
-  const pw = w - left - right, ph = h - top - bottom;
-  const bars = rows.map(r => finite(r[barKey]) ? r[barKey] / 1e8 : null), lines = rows.map(r => r[lineKey]);
-  const br = range(bars), lr = range(lines);
-  const scale = (v, r) => top + ph - (v - r[0]) / (r[1] - r[0]) * ph;
-  const x = i => left + pw * (i + .5) / rows.length;
-  const text = (tx, ty, value, anchor = 'end') => `<text x="${tx}" y="${ty}" text-anchor="${anchor}">${escape(value)}</text>`;
-  let svg = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${escape(`${barName} ${lineName} 추이`)}"><title>${escape(`${barName} ${lineName} 추이. 상세 수치는 아래 원자료 표에서 확인할 수 있습니다.`)}</title>`;
-  for (let j = 0; j <= 3; j++) {
-    const y = top + ph * j / 3;
-    svg += `<line x1="${left}" x2="${w - right}" y1="${y}" y2="${y}" stroke="#e9eef1"/>`;
-    if (!lineOnly) svg += text(left - 7, y + 4, fmt(br[1] - (br[1] - br[0]) * j / 3));
-    svg += text(w - right + 7, y + 4, fmt(lr[1] - (lr[1] - lr[0]) * j / 3, 1), 'start');
-  }
-  if (!lineOnly) svg += text(left, 11, '억원', 'start');
-  svg += text(w - right, 11, lineUnit);
-  if (!lineOnly) {
-    svg += `<line x1="${left}" x2="${w - right}" y1="${scale(0, br)}" y2="${scale(0, br)}" stroke="#b8c6d0"/>`;
-    const bw = Math.min(29, pw / rows.length * .57);
-    bars.forEach((value, i) => {
-      if (!finite(value)) return;
-      svg += `<rect x="${x(i) - bw / 2}" y="${Math.min(scale(0, br), scale(value, br))}" width="${bw}" height="${Math.max(value === 0 ? 0 : 1, Math.abs(scale(0, br) - scale(value, br)))}" rx="2" fill="#3d4f69" class="${rows[i].status === 'estimate' ? 'estimate' : ''}"><title>${escape(`${rows[i].label} ${barName} ${fmt(value, 1)}억원`)}</title></rect>`;
-    });
-  }
-  let points = [];
-  const flush = () => { if (points.length > 1) svg += `<polyline class="line" points="${points.join(' ')}"/>`; points = []; };
-  lines.forEach((v, i) => { if (finite(v)) points.push(`${x(i)},${scale(v, lr)}`); else flush(); }); flush();
-  lines.forEach((v, i) => { if (finite(v)) svg += `<circle class="point" cx="${x(i)}" cy="${scale(v, lr)}" r="3.2"><title>${escape(`${rows[i].label} ${lineName} ${fmt(v, 2)}${lineUnit}`)}</title></circle>`; });
-  rows.forEach((r, i) => { if (rows.length <= 12 || i % Math.ceil(rows.length / 7) === 0 || i === rows.length - 1) svg += text(x(i), h - 7, r.label, 'middle'); });
-  return svg + '</svg>';
+function chart(rows, barKey, lineKey, options={}) {
+  return financialChart(rows,barKey,lineKey,{...options,unit:moneyUnit(),id:barKey+'-'+(options.id || 'actual')});
 }
 function kpi(id, row, key, secondary, secondaryName) {
-  $(id).innerHTML = `<strong>${won(row?.[key])}</strong><small>억원${row ? ` · ${escape(row.label)}` : ''}</small><span class="accent">${escape(secondaryName)} ${percent(row?.[secondary])}</span>`;
+  $(id).innerHTML = `<strong>${won(row?.[key])}</strong><small>${moneyUnit().label}${row ? ` · ${escape(row.label)}` : ''}</small><span class="accent">${escape(secondaryName)} ${percent(row?.[secondary])}</span>`;
 }
 function growthTable() {
   const rows = forecastRows(snapshot), available = forecastYears(snapshot), years = available.slice(0,3);
@@ -157,10 +121,14 @@ function renderWatchlist() {
   $('watchlist-label').textContent = mode() === 'demo' ? '샘플 기업' : recentTickers.length ? '최근 확인한 기업' : '기업 바로 보기';
   const ordered = [...recentTickers.map(ticker=>companies.find(company=>company.ticker===ticker)).filter(Boolean),...companies.filter(company=>!recentTickers.includes(company.ticker))].slice(0,8);
   $('company-count').textContent = ordered.length;
-  $('watchlist').innerHTML = ordered.map(c => `<button data-ticker="${escape(c.ticker)}" aria-pressed="${c.ticker === $('company').value && currentView !== 'screener'}"><span class="watchlist-icon">${escape(c.sector?.slice(0, 1) || c.name.slice(0, 1))}</span><span class="watchlist-name">${escape(c.name)}<small>${escape(c.ticker)} · ${mode() === 'live' ? c.dashboardAvailable ? '실적 제공' : '실적 미확보' : escape(c.sector || c.market)}</small></span></button>`).join('');
+  $('watchlist').innerHTML = ordered.map(c => `<button data-ticker="${escape(c.ticker)}" aria-pressed="${c.ticker === $('company').value && currentView !== 'screener'}"><span class="watchlist-icon">${companyLogo(c)}</span><span class="watchlist-name">${escape(c.name)}<small>${escape(c.ticker)} · ${mode() === 'live' ? c.dashboardAvailable ? '실적 제공' : '실적 미확보' : escape(c.sector || c.market)}</small></span></button>`).join('');
 }
 function renderOutlook() {
   const allRows = forecastRows(snapshot), years = forecastYears(snapshot).slice(0,3);
+  const outlookRows=outlookDisplayRows(snapshot);
+  $('outlook-charts').hidden=!years.length;
+  $('outlook-revenue-chart').innerHTML=chart(outlookRows,'revenue','revenueYoy',{id:'outlook',barName:'예상 매출액',lineName:'YoY'});
+  $('outlook-profit-chart').innerHTML=chart(outlookRows,'operatingProfit','opm',{id:'outlook',barName:'예상 영업이익',lineName:'영업이익률'});
   const rows = allRows.filter(row=>row.status !== 'estimate' || years.includes(row.year));
   if (!years.includes(selectedYear)) selectedYear = years.find(year => year > Number(snapshot?.forecasts?.asOf?.slice(0, 4))) || years[0] || null;
   $('forecast-year').replaceChildren(...(years.length ? years.map(year => new Option(`${year}E`, year)) : [new Option('추정치 없음', '')]));
@@ -169,17 +137,19 @@ function renderOutlook() {
   const selected = rows.find(row => row.year === selectedYear && row.status === 'estimate');
   $('forecast-highlights').innerHTML = [['매출액', 'revenue'], ['영업이익', 'operatingProfit'], ['순이익', 'netIncome']].map(([name, key]) => {
     const growth = compareForecast(rows, selectedYear, key);
-    return `<div class="forecast-metric"><span>${name}</span><div class="forecast-value">${won(selected?.[key])}<small>억원</small></div><div class="forecast-change ${growth.value < 0 || growth.status === '적자전환' ? 'negative' : growth.status === '자료 없음' ? 'neutral' : ''}">${growth.status === 'ok' ? percent(growth.value) : escape(growth.status)}<small>YoY</small></div></div>`;
+    return `<div class="forecast-metric"><span>${name}</span><div class="forecast-value">${won(selected?.[key])}<small>${moneyUnit().label}</small></div><div class="forecast-change ${growth.value < 0 || growth.status === '적자전환' ? 'negative' : growth.status === '자료 없음' ? 'neutral' : ''}">${growth.status === 'ok' ? percent(growth.value) : escape(growth.status)}<small>YoY</small></div></div>`;
   }).join('');
   const forecastStamp = snapshot?.forecasts?.asOf ? `기준 ${snapshot.forecasts.asOf}` : formatSeoulTime(snapshot?.forecasts?.observedAt) ? `수집 ${formatSeoulTime(snapshot.forecasts.observedAt)} KST` : '기준일 미확인';
   const forecastBasis = snapshot?.forecasts?.basis || rows.find(row=>row.basis)?.basis;
-  $('outlook-note').innerHTML = mode() === 'demo' ? '화면 확인용 가상 추정치 · 전년 대비 성장률 · 금액 억원' : `${escape(snapshot?.forecasts?.label || '공개 전망치 미확보')} · ${escape(forecastStamp)} · ${forecastBasis==='CFS' ? '연결' : forecastBasis==='OFS' ? '별도' : '연결·별도 기준 미표기'} · 공개된 연도만 표시${years.length ? '' : naverLink()}`;
+  $('outlook-note').innerHTML = mode() === 'demo' ? `화면 확인용 가상 추정치 · 전년 대비 성장률 · 금액 ${moneyUnit().label}` : `${escape(snapshot?.forecasts?.label || '공개 전망치 미확보')} · ${escape(forecastStamp)} · ${forecastBasis==='CFS' ? '연결' : forecastBasis==='OFS' ? '별도' : '연결·별도 기준 미표기'} · 공개된 연도만 표시${years.length ? '' : naverLink()}`;
   $('estimates-subtitle').textContent = mode() === 'demo' ? '화면 확인용 가상 추정치 · 실적 A / 추정 E' : `${snapshot?.forecasts?.label || '추정 자료 미등록'} · 실적 A / 추정 E`;
   const metrics = [['매출액', 'revenue', won], ['영업이익', 'operatingProfit', won], ['영업이익률', 'opm', value => finite(value) ? `${fmt(value, 1)}%` : '—'], ['순이익', 'netIncome', won], ['지배주주 순이익', 'netIncomeParent', won], ['EPS', 'eps', value => fmt(value)], ['BPS', 'bps', value => fmt(value)]];
   const cellClass = row => row.year === selectedYear ? 'highlight-col' : row.status === 'estimate' ? 'forecast-col' : '';
   $('estimate-table').innerHTML = rows.length ? `<table><thead><tr><th scope="col">지표</th>${rows.map(row => `<th scope="col" class="${cellClass(row)}">${row.year}${row.status === 'estimate' ? 'E' : 'A'}</th>`).join('')}</tr></thead><tbody>${metrics.map(([name, key, format]) => `<tr><td>${name}</td>${rows.map(row => `<td class="${cellClass(row)}">${format(key === 'opm' ? ratio(row.operatingProfit, row.revenue) : row[key])}</td>`).join('')}</tr>`).join('')}</tbody></table>` : '';
   $('estimate-empty').hidden = !!rows.length;
-  $('estimate-empty').innerHTML = loading ? '전망치를 불러오는 중입니다.' : '공개 자료에서 전망치를 확보하지 못했습니다. 없는 연도는 임의로 채우지 않습니다.' + naverLink();
+  const annualState=snapshot?.publicCollection?.components?.annual?.status;
+  const missingMessage=snapshot?.forecasts?.status==='no_coverage'?'네이버 공개 원문에 실적 전망치가 제공되지 않는 종목입니다.':annualState==='failed'?'전망치 수집에 실패했습니다. 다음 갱신에서 다시 시도하며 기존 자료는 유지합니다.':'아직 이 종목의 전망치를 수집하지 못했습니다.';
+  $('estimate-empty').innerHTML = loading ? '전망치를 불러오는 중입니다.' : missingMessage + naverLink();
 }
 function renderConsensus() {
   const consensus = snapshot?.consensus;
@@ -206,7 +176,7 @@ function refreshHistory(refresh) {
 function renderConnection() {
   const refresh = currentRefresh(), update = refreshSummary(refresh), demo = mode() === 'demo';
   const count = (snapshot?.financials || []).filter(row=>row.frequency==='annual').length;
-  document.querySelector('#sources .source-note').textContent = demo ? '화면 확인용 가상 자료입니다.' : 'PER 밴드는 연간 실제 EPS로 계산한 참고 가격입니다. 공개되지 않은 전망이나 매출 구성을 임의로 채우지 않습니다.';
+  document.querySelector('#sources .source-note').textContent = demo ? '화면 확인용 가상 자료입니다.' : '실적 PER은 실제 EPS, 예상 PER/PBR은 연간 예상 EPS/BPS로 계산한 참고 가격입니다. 공개되지 않은 전망이나 매출 구성을 임의로 채우지 않습니다.';
   document.querySelector('#sources .source-heading p').textContent = demo ? '기업과 숫자는 모두 가상입니다.' : '자료별 출처와 기준일을 확인하세요.';
   $('source-company-link').innerHTML = naverLink();
   $('connection-badge').textContent = demo ? '가상 데이터' : count ? '공개 실적 자료' : '기업 개요';
@@ -274,7 +244,7 @@ function renderScreen() {
   $('coverage-cards').innerHTML = [['등록 종목',counts.total],['실적 제공',counts.financials],['시가총액 제공',counts.quotes],['전망 제공',counts.consensus]].map(([label,value])=>`<div><span>${label}</span><strong>${fmt(value)}<small>종목</small></strong></div>`).join('');
   const sortLabels = { name:'기업명',market:'시장',financialPeriod:'실적 기간',marketCap:'시가총액',revenue:'매출액',operatingProfit:'영업이익',opm:'영업이익률',revenueYoy:'매출 YoY',per:'PER · 연간 실적' };
   const sortHeader = (key,label) => `<th scope="col" aria-sort="${screenSort.key === key ? screenSort.direction === 'asc' ? 'ascending' : 'descending' : 'none'}"><button type="button" data-screen-sort="${key}" aria-label="${escape(label)} ${screenSort.key === key && screenSort.direction === 'desc' ? '오름차순' : '내림차순'} 정렬">${escape(label)}<span aria-hidden="true">${screenSort.key === key ? screenSort.direction === 'asc' ? '오름' : '내림' : ''}</span></button></th>`;
-  $('screen-table').innerHTML = `<table><thead><tr>${sortHeader('name','기업')}${sortHeader('market','시장 · 업종')}${sortHeader('financialPeriod','실적 기간')}${sortHeader('marketCap','시가총액')}${sortHeader('revenue','매출액')}${sortHeader('operatingProfit','영업이익')}${sortHeader('opm','영업이익률')}${sortHeader('revenueYoy','매출 YoY')}${sortHeader('per','PER · 연간 실적')}<th scope="col">자료</th><th scope="col"><span class="sr-only">기업 상세</span></th></tr></thead><tbody>${page.rows.map(row=>`<tr><td class="screen-company"><strong>${escape(row.name)}</strong><small>${escape(row.ticker)}</small></td><td class="screen-market">${escape(row.market)}<small>${escape(row.sector || '업종 미확보')}</small></td><td>${escape(row.financialPeriod || '—')}<small>${escape(row.periodEnd || '')}</small><small>${row.financialPeriod ? row.basis === 'OFS' ? '별도' : row.basis === 'CFS' ? '연결' : '기준 미확인' : ''}</small></td><td>${won(row.marketCap)}<small>${escape(quoteTimeLabel({asOf:row.quoteAsOf,observedAt:row.quoteObservedAt}))}</small></td><td>${won(row.revenue)}</td><td class="${row.operatingProfit < 0 ? 'negative' : ''}">${won(row.operatingProfit)}</td><td>${finite(row.opm) ? `${fmt(row.opm,1)}%` : '—'}</td><td class="${row.revenueYoy < 0 ? 'negative' : ''}">${percent(row.revenueYoy)}</td><td>${fmt(ttmPer(row),1)}</td><td><span class="coverage-tag ${row.financialsAvailable ? 'available' : ''}">${row.financialsAvailable ? '실적' : '실적 미확보'}</span>${row.consensusAvailable ? '<span class="coverage-tag available">전망</span>' : ''}</td><td><button class="quiet" data-open-company="${escape(row.ticker)}" aria-label="${escape(row.name)} 대시보드 보기">보기</button></td></tr>`).join('')}</tbody></table>`;
+  $('screen-table').innerHTML = `<table><thead><tr>${sortHeader('name','기업')}${sortHeader('market','시장 · 업종')}${sortHeader('financialPeriod','실적 기간')}${sortHeader('marketCap','시가총액')}${sortHeader('revenue','매출액')}${sortHeader('operatingProfit','영업이익')}${sortHeader('opm','영업이익률')}${sortHeader('revenueYoy','매출 YoY')}${sortHeader('per','PER · 연간 실적')}<th scope="col">자료</th><th scope="col"><span class="sr-only">기업 상세</span></th></tr></thead><tbody>${page.rows.map(row=>`<tr><td class="screen-company"><strong>${escape(row.name)}</strong><small>${escape(row.ticker)}</small></td><td class="screen-market">${escape(row.market)}<small>${escape(row.sector || '업종 미확보')}</small></td><td>${escape(row.financialPeriod || '—')}<small>${escape(row.periodEnd || '')}</small><small>${row.financialPeriod ? row.basis === 'OFS' ? '별도' : row.basis === 'CFS' ? '연결' : '기준 미확인' : ''}</small></td><td>${screenAmount(row.marketCap)}<small>${escape(quoteTimeLabel({asOf:row.quoteAsOf,observedAt:row.quoteObservedAt}))}</small></td><td>${screenAmount(row.revenue)}</td><td class="${row.operatingProfit < 0 ? 'negative' : ''}">${screenAmount(row.operatingProfit)}</td><td>${finite(row.opm) ? `${fmt(row.opm,1)}%` : '—'}</td><td class="${row.revenueYoy < 0 ? 'negative' : ''}">${percent(row.revenueYoy)}</td><td>${fmt(ttmPer(row),1)}</td><td><span class="coverage-tag ${row.financialsAvailable ? 'available' : ''}">${row.financialsAvailable ? '실적' : '실적 미확보'}</span>${row.consensusAvailable ? '<span class="coverage-tag available">전망</span>' : ''}</td><td><button class="quiet" data-open-company="${escape(row.ticker)}" aria-label="${escape(row.name)} 대시보드 보기">보기</button></td></tr>`).join('')}</tbody></table>`;
   $('screen-empty').hidden = page.total > 0;
   $('screen-empty').textContent = loading ? '종목 자료를 불러오는 중입니다.' : error || screeningError || (allRows.length ? '조건에 맞는 종목이 없습니다. 숫자 조건을 완화하거나 데이터 범위를 전체로 바꿔보세요.' : '아직 불러온 종목 자료가 없습니다.');
   $('screen-result-count').textContent = `${fmt(page.total)}종목 일치 / 등록 ${fmt(allRows.length)}종목`;
@@ -322,7 +292,7 @@ function renderProfile(mix) {
   const leader = mix.segments[0];
   $('profile-mix-period').textContent = mix.status === 'ok' ? `${mix.year}년 ${mix.quarter}분기 · ${mix.dimension}` : '최근 분기 매출 구성';
   $('profile-mix-leader').textContent = leader ? `${leader.name} ${fmt(leader.share, 1)}%` : '매출 구성 확인 대기';
-  $('profile-mix-note').textContent = leader ? `분기 매출 ${won(mix.totalRevenue)}억원 중 ${won(leader.revenue)}억원${mode() === 'demo' ? ' · 가상 수치' : ''}` : mix.reason;
+  $('profile-mix-note').textContent = leader ? `분기 매출 ${won(mix.totalRevenue)} ${moneyUnit().label} 중 ${won(leader.revenue)} ${moneyUnit().label}${mode() === 'demo' ? ' · 가상 수치' : ''}` : mix.reason;
 }
 function renderRevenueMix(mix) {
   $('mix-period').textContent = mix.status === 'ok' ? `${mix.year} Q${mix.quarter}` : '자료 대기';
@@ -332,15 +302,15 @@ function renderRevenueMix(mix) {
     $('mix-source').textContent = '분기보고서·회사 IR의 매출 구성 자료를 확인한 뒤 표시합니다.';
     return;
   }
-  const colors = ['#3b6fe8', '#72b5bc', '#9f8dc5', '#70839e', '#b7c9ed', '#b5c0d3'];
+  const colors = ['#3976ee', '#14a6a0', '#7657d5', '#df8a19', '#e45f81', '#5eb8ec'];
   let offset = 0;
   const circles = mix.segments.map((row, index) => {
-    const segment = `<circle cx="80" cy="80" r="61" fill="none" stroke="${colors[index % colors.length]}" stroke-width="20" pathLength="100" stroke-dasharray="${row.chartShare} ${100 - row.chartShare}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)"><title>${escape(row.name)} ${fmt(row.share, 1)}% · ${won(row.revenue)}억원</title></circle>`;
+    const segment = `<circle cx="80" cy="80" r="61" fill="none" stroke="${colors[index % colors.length]}" stroke-width="20" pathLength="100" stroke-dasharray="${row.chartShare} ${100 - row.chartShare}" stroke-dashoffset="${-offset}" transform="rotate(-90 80 80)"><title>${escape(row.name)} ${fmt(row.share, 1)}% · ${won(row.revenue)} ${moneyUnit().label}</title></circle>`;
     offset += row.chartShare;
     return segment;
   }).join('');
   const label = `${mix.year}년 ${mix.quarter}분기 매출 구성. ${mix.segments.map(row => `${row.name} ${fmt(row.share, 1)}%`).join(', ')}.`;
-  $('revenue-mix').innerHTML = `<div class="mix-donut"><svg viewBox="0 0 160 160" role="img" aria-label="${escape(label)}"><title>${escape(label)}</title>${circles}<text x="80" y="73" text-anchor="middle" class="donut-caption">분기 매출</text><text x="80" y="95" text-anchor="middle" class="donut-total">${won(mix.totalRevenue)}</text><text x="80" y="113" text-anchor="middle" class="donut-unit">억원</text></svg></div><div class="mix-legend">${mix.segments.map((row, index) => `<div class="mix-item"><span class="mix-swatch mix-color-${index % 6}" aria-hidden="true"></span><span class="mix-item-name">${escape(row.name)}</span><strong>${fmt(row.share, 1)}%</strong><small>${won(row.revenue)}억원</small></div>`).join('')}</div>`;
+  $('revenue-mix').innerHTML = `<div class="mix-donut"><svg viewBox="0 0 160 160" role="img" aria-label="${escape(label)}"><title>${escape(label)}</title>${circles}<text x="80" y="73" text-anchor="middle" class="donut-caption">분기 매출</text><text x="80" y="95" text-anchor="middle" class="donut-total">${won(mix.totalRevenue)}</text><text x="80" y="113" text-anchor="middle" class="donut-unit">${moneyUnit().label}</text></svg></div><div class="mix-legend">${mix.segments.map((row, index) => `<div class="mix-item"><span class="mix-swatch mix-color-${index % 6}" aria-hidden="true"></span><span class="mix-item-name">${escape(row.name)}</span><strong>${fmt(row.share, 1)}%</strong><small>${won(row.revenue)} ${moneyUnit().label}</small></div>`).join('')}</div>`;
   $('mix-source').innerHTML = `${sourceLink({ label: mix.sourceLabel, url: mix.sourceUrl })}<span>${escape(mix.note || '')}</span>`;
 }
 function tableRows() {
@@ -364,8 +334,9 @@ function render() {
   $('notice').classList.toggle('live', !demo);
   const refreshNote = update.successfulAt ? update.text : `현재 자료는 고정본 · ${update.text}`;
   $('notice').textContent = loading ? '기업 자료를 불러오는 중입니다.' : error ? `자료를 읽지 못했습니다: ${error}` : demo ? '샘플 데이터 · 기업 설명과 모든 수치는 가상입니다.' : snapshot?.sourceKind === 'market_public_snapshot' ? `DART 공시 실적 · 자료별 기준일과 결산일을 확인하세요. ${refreshNote}` : publicData ? `실제 공개자료 · 추정·컨센서스 ${snapshot.forecasts?.asOf || '기준일 미확인'} 보고서 고정본 · ${refreshNote}` : hasFinancials ? `저장된 수집 자료 · 기준일과 누락 항목은 출처를 확인하세요. ${refreshNote}` : '기업 개요만 제공 · 이 기업의 원화 실적 자료를 확보하지 못했습니다.';
+  document.querySelectorAll('[data-money-unit]').forEach(el=>el.textContent=moneyUnit().label);
   $('company-name').textContent = snapshot?.company.name || (loading ? '불러오는 중…' : '기업 스냅샷');
-  $('company-symbol').textContent = snapshot?.company.sector?.slice(0, 1) || snapshot?.company.name.slice(0, 1) || 'E';
+  $('company-symbol').innerHTML = companyLogo(snapshot?.company);
   $('company-basis').textContent = snapshot?.company.basis === 'OFS' ? '별도' : snapshot?.company.basis === 'CFS' ? '연결' : '기준 미확인';
   $('company-meta').textContent = snapshot ? [snapshot.company.ticker, snapshot.company.market, snapshot.company.sector, snapshot.company.fiscalMonth && `${snapshot.company.fiscalMonth}월 결산`, snapshot.company.basis === 'CFS' ? '연결 재무제표' : snapshot.company.basis === 'OFS' ? '별도 재무제표' : '재무 기준 미확인'].filter(Boolean).join(' · ') : '';
   $('price').textContent = snapshot?.quote && finite(snapshot.quote.price) ? `${fmt(snapshot.quote.price)}원` : '—';
@@ -375,7 +346,7 @@ function render() {
   $('market-cap').previousElementSibling.textContent = `시가총액${finite(snapshot?.quote?.marketCap) && capTime ? ` · ${capTime}` : ''}`;
   $('forecast-date').previousElementSibling.textContent = snapshot?.forecasts?.asOf ? '전망 기준일' : '전망 수집 시각';
   $('price').title = snapshot?.quote?.observedAt ? `${quoteTimeLabel({observedAt:snapshot.quote.observedAt})} · 거래일 또는 종가 기준일을 뜻하지 않습니다.` : '';
-  $('market-cap').textContent = finite(snapshot?.quote?.marketCap) ? `${won(snapshot.quote.marketCap)}억원` : '—';
+  $('market-cap').textContent = finite(snapshot?.quote?.marketCap) ? `${won(snapshot.quote.marketCap)} ${moneyUnit().label}` : '—';
   $('forecast-source').textContent = demo ? '화면 확인용 가상 추정치' : snapshot?.forecasts?.label || '추정 자료 미등록';
   $('forecast-date').textContent = snapshot?.forecasts?.asOf || formatSeoulTime(snapshot?.forecasts?.observedAt) || '확인 전';
   $('period-label').textContent = frequency === 'annual' ? '최근 5개년 + 연간 추정 · A 실적 / E 추정' : `확보된 최근 ${Math.min(12, snapshot?.financials?.filter(row => row.frequency === 'quarterly').length || 0)}분기 · 단독 분기`;
@@ -392,8 +363,12 @@ function render() {
   $('revenue-chart').innerHTML = chart(rows, 'revenue', revenueLine, { barName: '매출액', lineName: revenueLine === 'gpm' ? 'GPM' : 'YoY' });
   $('profit-chart').innerHTML = chart(rows, profit.key, profit.margin, { barName: profit.name, lineName: profit.marginName });
   $('cash-chart').innerHTML = chart(cashRows, 'cash', 'debtRatio', { barName: '현금', lineName: '부채비율' });
-  const valuation=snapshot?.valuation, band=snapshot?.perBand;
-  $('valuation-kpi').innerHTML = `<strong>${fmt(valuation?.per,1)}</strong><small>배${valuation?.year ? ` · ${valuation.year}년 실적 기준` : ' · 연간 실적 기준'}</small>`;
+  const bandMode=$('valuation-mode').value;
+  const forward=bandMode!=='actual-per', pbr=bandMode==='estimate-pbr';
+  const valuation=forward?snapshot?.estimateValuation:snapshot?.valuation;
+  const band=pbr?snapshot?.estimatePbrBand:forward?snapshot?.estimatePerBand:snapshot?.perBand;
+  $('valuation-title').textContent=pbr?'예상 PBR 밴드':forward?'예상 PER 밴드':'실적 PER 밴드';
+  $('valuation-kpi').innerHTML = `<strong>${fmt(pbr?valuation?.pbr:valuation?.per,1)}</strong><small>배${valuation?.year ? ` · ${valuation.year}${forward?'E 예상':'년 실적'} 기준` : (forward?' · 연간 예상 기준':' · 연간 실적 기준')}</small>`;
   $('valuation-chart').innerHTML = renderPerBand(band);
   $('valuation-note').textContent = demo ? '가상 데이터 · 실제 투자 자료가 아닙니다.' : band?.note || '연간 실제 EPS × 배수로 계산한 참고 가격입니다. 적자·EPS 미확보 구간은 표시하지 않습니다.';
   growthTable();
@@ -429,12 +404,12 @@ $('screen-prev').addEventListener('click',()=>{screenPage--;renderScreen();});
 $('screen-next').addEventListener('click',()=>{screenPage++;renderScreen();});
 $('screen-download').addEventListener('click',()=>{
   const cell=value=>{let text=value===null||value===undefined?'':String(value);if(typeof value==='string'&&/^[=+@-]/.test(text))text=`'${text}`;return `"${text.replaceAll('"','""')}"`;};
-  const amount=value=>finite(value)?value/1e8:null;
+  const amount=value=>finite(value)?value/1e9:null;
   const rows=screeningMatches();
   const csvRows=[['종목 스크리닝 결과',mode()==='demo'?'가상 데이터':'실제 공개자료','목록 기준',screening?.universe?.asOf||'미확인','전체 목록 적재 완료',String(screening?.universe?.complete===true)],
     ['목록 출처',screening?.universe?.source?.label||'',screening?.universe?.source?.url||''],
     ['적용 조건',JSON.stringify(screeningFilters()),'정렬',`${screenSort.key}:${screenSort.direction}`],
-    ['종목코드','기업명','시장','업종','실적 기간','기말일','회계 기준','시가총액(억원)','시세 기준일','시세 수신시각(KST)','매출액(억원)','영업이익(억원)','순이익(억원)','영업이익률(%)','매출 YoY(%)','PER(연간 실적, 배)','실적 제공','전망 제공'],
+    ['종목코드','기업명','시장','업종','실적 기간','기말일','회계 기준','시가총액(십억원)','시세 기준일','시세 수신시각(KST)','매출액(십억원)','영업이익(십억원)','순이익(십억원)','영업이익률(%)','매출 YoY(%)','PER(연간 실적, 배)','실적 제공','전망 제공'],
     ...rows.map(row=>[`'${row.ticker}`,row.name,row.market,row.sector,row.financialPeriod,row.periodEnd,row.basis,amount(row.marketCap),row.quoteAsOf,formatSeoulTime(row.quoteObservedAt),amount(row.revenue),amount(row.operatingProfit),amount(row.netIncome),row.opm,row.revenueYoy,ttmPer(row),row.financialsAvailable?'있음':'미확보',row.consensusAvailable?'있음':'미확보'])];
   const content='\uFEFF'+csvRows.map(row=>row.map(cell).join(',')).join('\r\n');
   const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
@@ -458,21 +433,22 @@ viewButtons.forEach((button, index) => {
 });
 $('view-dashboard').addEventListener('click', () => { showView('dashboard', true); $('tab-dashboard').scrollIntoView({ block: 'start' }); });
 $('view-revenue-mix').addEventListener('click', () => { showView('dashboard'); $('revenue-mix-panel').scrollIntoView({ block: 'center' }); $('revenue-mix-panel').focus({ preventScroll: true }); });
-for (const id of ['revenue-line', 'profit-type']) $(id).addEventListener('change', render);
+for (const id of ['revenue-line', 'profit-type', 'valuation-mode']) $(id).addEventListener('change', render);
 document.querySelectorAll('[data-frequency]').forEach(button => button.addEventListener('click', () => { frequency = button.dataset.frequency; document.querySelectorAll('[data-frequency]').forEach(b => b.setAttribute('aria-pressed', String(b === button))); render(); }));
 $('download').addEventListener('click', () => {
   // Text cells starting with spreadsheet formula characters are escaped.
   const csvCell = value => { let s = String(value ?? ''); if (/^[=+@-]/.test(s)) s = `'${s}`; return `"${s.replaceAll('"', '""')}"`; };
-    const provenance = [`${snapshot.company.name} (${snapshot.company.ticker})`, mode() === 'demo' ? '모든 수치 가상' : '실제 공개자료', snapshot.forecasts.label, snapshot.forecasts.asOf || '추정 기준일 미확인', '금액: 억원', '시세 기준일', snapshot.quote?.asOf || '미확인', '시세 수신시각(KST)', formatSeoulTime(snapshot.quote?.observedAt) || '미확인'];
+    const provenance = [`${snapshot.company.name} (${snapshot.company.ticker})`, mode() === 'demo' ? '모든 수치 가상' : '실제 공개자료', snapshot.forecasts.label, snapshot.forecasts.asOf || '추정 기준일 미확인', `금액: ${moneyUnit().label}`, '시세 기준일', snapshot.quote?.asOf || '미확인', '시세 수신시각(KST)', formatSeoulTime(snapshot.quote?.observedAt) || '미확인'];
   const estimates = forecastRows(snapshot).map(row => [row.year, row.status === 'estimate' ? 'E' : 'A', row.basis, won(row.revenue), won(row.operatingProfit), won(row.netIncome), won(row.netIncomeParent), fmt(row.eps), fmt(row.bps)]);
   const mix = revenueComposition(snapshot);
-  const composition = mix.status === 'ok' ? [[], ['최근 분기 매출 구성', mix.period, mix.basis, mix.dimension, mix.sourceLabel, mix.sourceUrl || '', mix.checkedAt || ''], ['항목', '매출액(억원)', '비중(%)'], ...mix.segments.map(row => [row.name, won(row.revenue), fmt(row.share, 2)])] : [[], ['최근 분기 매출 구성', mix.reason]];
-  const consensus = snapshot.consensus?.rows?.length ? [[], [snapshot.consensus.label, snapshot.consensus.asOf, snapshot.consensus.source.url], ['연도','매출액(억원)','영업이익(억원)','순이익(원문 표기, 억원)','EPS(원)','BPS(원)'], ...snapshot.consensus.rows.map(row=>[row.year,won(row.revenue),won(row.operatingProfit),won(row.netIncome),row.eps,row.bps])] : [];
+  const composition = mix.status === 'ok' ? [[], ['최근 분기 매출 구성', mix.period, mix.basis, mix.dimension, mix.sourceLabel, mix.sourceUrl || '', mix.checkedAt || ''], ['항목', `매출액(${moneyUnit().label})`, '비중(%)'], ...mix.segments.map(row => [row.name, won(row.revenue), fmt(row.share, 2)])] : [[], ['최근 분기 매출 구성', mix.reason]];
+  const consensus = snapshot.consensus?.rows?.length ? [[], [snapshot.consensus.label, snapshot.consensus.asOf, snapshot.consensus.source.url], ['연도',`매출액(${moneyUnit().label})`,`영업이익(${moneyUnit().label})`,`순이익(원문 표기, ${moneyUnit().label})`,'EPS(원)','BPS(원)'], ...snapshot.consensus.rows.map(row=>[row.year,won(row.revenue),won(row.operatingProfit),won(row.netIncome),row.eps,row.bps])] : [];
   const sources = (snapshot.sources || []).map(source=>[source.label,source.url]);
   const content = '\uFEFF' + [provenance, headers, ...tableRows(), [], ['연간 추정실적 · 동일 추정자료 기준'], ['연도', '구분', '기준', '매출액', '영업이익', '순이익', '지배순이익', 'EPS(원)', 'BPS(원)'], ...estimates, ...consensus, ...composition, [], ['자료 출처'], ...sources].map(r => r.map(csvCell).join(',')).join('\r\n');
   const url = URL.createObjectURL(new Blob([content], { type: 'text/csv;charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = `snapshot-${snapshot.company.ticker}-${frequency}-${mode()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
+document.addEventListener('error',event=>{if(event.target?.classList?.contains('company-logo'))event.target.classList.add('logo-failed');},true);
 const initialMode = initialParams.get('mode');
 if (hostedStatic) {
   $('mode').querySelector('[value="live"]').textContent = '기업 공개자료';

@@ -21,7 +21,7 @@ export function screenRows(rows, filters = {}, sort = { key:'marketCap', directi
     if (filters.coverage === 'consensus' && !row.consensusAvailable) return false;
     if (filters.coverage === 'missing' && row.financialsAvailable) return false;
     if (filters.profitable && (!isNumber(row.operatingProfit) || row.operatingProfit <= 0)) return false;
-    return atLeast(row.marketCap, limits.capMin, 1e8) && atMost(row.marketCap, limits.capMax, 1e8)
+    return atLeast(row.marketCap, limits.capMin, 1e9) && atMost(row.marketCap, limits.capMax, 1e9)
       && atLeast(row.revenueYoy, limits.revenueYoyMin) && atLeast(row.opm, limits.opmMin)
       && atMost(ttmPer(row), limits.perMax);
   });
