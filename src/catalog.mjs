@@ -54,7 +54,9 @@ export function companySnapshot(company, store, details = {}) {
     return supplement ? {...row,eps:supplement.eps,epsSource:supplement.epsSource || supplement.source,epsShareBasis:supplement.epsShareBasis || supplement.shareBasis || 'reported',epsObservedAt:supplement.observedAt || supplement.asOf} : row;
   });
   const forecasts = web.forecasts || data.forecasts || noForecasts();
-  const report = reportDetails.bundles[company.ticker] || {};
+  // Stored bundles are an independent snapshot, just as for web quotes above.
+  // A later file refresh must not mix business details into that snapshot.
+  const report = collected ? {} : reportDetails.bundles[company.ticker] || {};
   const result = {
     ...data, company:{...company,basis}, mode:'live',capturedAt:data.capturedAt || null,refresh:refreshStatus,
     quote,

@@ -43,7 +43,19 @@ test('request handler serves assets, separates modes and refuses secret paths an
     const live=JSON.parse(request('/api/snapshot/'+chosen.ticker+'?mode=live').body);
     assert.equal(live.mode,'live');assert.equal(live.company.ticker,chosen.ticker);
     assert.ok(live.financials.length>0);
-    assert.equal(live.valuation.per,null);
+    // Live collection may add prices at any time; null is valid only when the
+    // valuation is unavailable. Keep the API and screener consistent.
+    assert.equal(live.valuation.method,'annual_actual');
+    assert.equal(indexed.get(chosen.ticker).per,live.valuation.per);
+    if(live.valuation.status==='ok'){
+      assert.ok(Number.isFinite(live.valuation.price) && live.valuation.price>0);
+      assert.ok(Number.isFinite(live.valuation.eps) && live.valuation.eps>0);
+      assert.equal(live.valuation.per,live.valuation.price/live.valuation.eps);
+    }else{
+      assert.equal(live.valuation.status,'unavailable');
+      assert.equal(live.valuation.per,null);
+      assert.ok(live.valuation.reason);
+    }
     assert.equal(typeof live.profile.headline,'string');
     if(live.quote){
       assert.ok(Number.isFinite(live.quote.price) && live.quote.price>0);
@@ -96,6 +108,33 @@ test('fixed financial snapshots retain precision, estimate separation and revenu
     store.saveBundle('live',{company:bio.company,capturedAt:'2026-12-01T00:00:00Z',financials:[],forecasts:{rows:[]}});
     const afterFailedSync=JSON.parse(request('/api/snapshot/326030').body);
     assert.ok(afterFailedSync.financials.length>0,'An empty failed sync must not hide the usable reference snapshot');
+  }finally{store.close();}
+});
+
+test('API PER follows refreshed prices and EPS while missing or loss inputs remain unavailable',()=>{
+  const company={ticker:'TSTPER',name:'Valuation fixture',market:'KOSDAQ',basis:'CFS'};
+  const store=new Store(':memory:'), request=requester(createApp({store,companies:[company],companyDetails:{}}));
+  try{
+    for(const {price,eps,expected} of [
+      {price:null,eps:100,expected:null},
+      {price:2000,eps:100,expected:20},
+      {price:3000,eps:100,expected:30},
+      {price:3000,eps:150,expected:20},
+      {price:3000,eps:null,expected:null},
+      {price:3000,eps:0,expected:null},
+      {price:3000,eps:-100,expected:null}
+    ]){
+      store.saveBundle('live',{company,capturedAt:'2026-12-04T00:00:00Z',checkedAt:'2026-12-04',
+        quote:price===null ? null : {price,asOf:'2026-12-04'},financials:[{
+          year:2025,period:'2025',periodEnd:'2025-12-31',fiscalMonth:12,frequency:'annual',
+          status:'actual',currency:'KRW',basis:'CFS',revenue:1000,eps
+        }]});
+      const live=JSON.parse(request('/api/snapshot/TSTPER?mode=live').body);
+      assert.equal(live.valuation.per,expected,JSON.stringify({price,eps}));
+      assert.equal(live.valuation.status,expected===null?'unavailable':'ok');
+      const screen=JSON.parse(request('/api/screener?mode=live').body);
+      assert.equal(screen.rows[0].per,expected);
+    }
   }finally{store.close();}
 });
 

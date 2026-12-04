@@ -42,9 +42,15 @@ def verify(archive):
         ('node_suite', ['node', '--test', 'test/*.test.mjs']),
         ('static_build', ['node', 'scripts/export-preview.mjs', '--site']),
         ('static_validation', ['node', 'scripts/check-static.mjs']),
+        ('seed_collected_fixture', ['node', 'test/fixtures/seed-collected-market.mjs']),
+        ('node_suite_collected', ['node', '--test', 'test/*.test.mjs']),
+        ('static_build_collected', ['node', 'scripts/export-preview.mjs', '--site']),
+        ('static_validation_collected', ['node', 'scripts/check-static.mjs']),
     ]
     results = []
     for name, command in steps:
+        if name == 'seed_collected_fixture':
+            (checkout/'.release-fixture-checkout').write_text('test-only', encoding='utf8')
         run = subprocess.run(command, cwd=checkout, capture_output=True, timeout=300)
         (checkout/f'{name}.log').write_bytes(run.stdout + run.stderr)
         results.append({'name': name, 'exitCode': run.returncode})
@@ -55,6 +61,7 @@ def verify(archive):
     report = {'archive': archive.name, 'sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
         'freshCheckout': str(checkout), 'deliverablesAbsentBeforeFirstTest': True,
         'sourceOnlyNoCredentials': True, 'networkUsed': False, 'steps': results,
+        'collectionStatesTested': ['initial_missing_quotes', 'collected_quotes_and_details'],
         'passed': len(results) == len(steps) and all(r['exitCode'] == 0 for r in results)}
     (output/'all-company-release-verification.json').write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding='utf8')
     print(json.dumps(report, ensure_ascii=True))

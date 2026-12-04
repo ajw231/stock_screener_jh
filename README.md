@@ -1,4 +1,4 @@
-> 2026-12-04: [전체 종목 수정본 적용 안내](docs/UPDATE_2026-12-04.md)를 따르세요. Fill all company data에서 tickers를 비우면 모든 종목을 순환 수집합니다. 게시 성공과 데이터 수집 완료는 별도입니다.
+> 2026-12-04: PER 수집 후 테스트 실패는 [최신 배포 오류 수정 안내](docs/PUBLISH_TEST_FIX.md)를 따르세요. 전체 종목 수집은 Fill all company data에서 tickers를 비워 실행합니다. 게시 성공과 데이터 수집 완료는 별도입니다.
 
 # Equity Snapshot
 
