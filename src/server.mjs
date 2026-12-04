@@ -10,6 +10,8 @@ export const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'
 export function createApp({store,companies=marketCompanies,companyDetails=JSON.parse(readFileSync(path.join(ROOT,'config/company-details.json'),'utf8'))}) {
   const files={'/':['index.html','text/html; charset=utf-8'],'/app.mjs':['app.mjs','text/javascript; charset=utf-8'],'/forecast-model.mjs':['forecast-model.mjs','text/javascript; charset=utf-8'],'/company-model.mjs':['company-model.mjs','text/javascript; charset=utf-8'],'/styles.css':['styles.css','text/css; charset=utf-8']};
   files['/screener-model.mjs']=['screener-model.mjs','text/javascript; charset=utf-8'];
+  files['/research-model.mjs']=['research-model.mjs','text/javascript; charset=utf-8'];
+  files['/forward-history-model.mjs']=['forward-history-model.mjs','text/javascript; charset=utf-8'];
   files['/update-model.mjs']=['update-model.mjs','text/javascript; charset=utf-8'];
   files['/per-band-model.mjs']=['per-band-model.mjs','text/javascript; charset=utf-8'];
   return http.createServer((req,res)=>{

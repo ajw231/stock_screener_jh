@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { publicSnapshot } from './public-snapshots.mjs';
 import { dashboard, finite, growth, samePeriodPrevious } from './metrics.mjs';
 import { revenueComposition } from '../public/company-model.mjs';
+import { simpleSector } from '../public/research-model.mjs';
 
 const config = name => new URL(`../config/${name}.json`, import.meta.url);
 const read = (name, fallback) => existsSync(fileURLToPath(config(name))) ? JSON.parse(readFileSync(config(name), 'utf8')) : fallback;
@@ -11,10 +12,15 @@ export const universe = read('market-universe', { complete:false, companies:refe
 const financials = read('market-financials', { bundles:{} });
 const quotes = read('market-quotes', { quotes:{} });
 const publicMarket = read('market-public', { bundles:{} });
+const consensusMarket = read('market-consensus', { bundles:{},ledger:{} });
 const reportDetails = read('market-details', { bundles:{} });
 const actualEps = read('market-eps', { bundles:{} });
+const historicalForwardPer = read('market-forward-per', { bundles:{} });
 export const refreshStatus = read('refresh-status', {status:'not_configured',lastSuccessfulAt:null,sources:{}});
+const consensusStatus = read('consensus-status', null);
+if (consensusStatus) refreshStatus.sources = {...refreshStatus.sources, consensus:consensusStatus};
 export const companies = universe.companies.map(company => ({ ...references.find(row=>row.ticker===company.ticker), ...company,
+  simpleSector:simpleSector(company),
   basis:financials.bundles[company.ticker]?.basis || references.find(row=>row.ticker===company.ticker)?.basis || null }));
 const hasFlows = row => ['revenue','operatingProfit','netIncome'].some(key=>finite(row[key]));
 export const financialsAvailable = bundle => (bundle?.financials || []).some(hasFlows);
@@ -53,7 +59,8 @@ export function companySnapshot(company, store, details = {}) {
       && (!item.bulkEps || (item.epsSource?.reportEnd || item.source?.reportEnd)===(row.componentSources?.PL?.reportEnd || row.source?.reportEnd)));
     return supplement ? {...row,eps:supplement.eps,epsSource:supplement.epsSource || supplement.source,epsShareBasis:supplement.epsShareBasis || supplement.shareBasis || 'reported',epsObservedAt:supplement.observedAt || supplement.asOf} : row;
   });
-  const forecasts = web.forecasts || data.forecasts || noForecasts();
+  const fastForecast = collected ? null : consensusMarket.bundles[company.ticker]?.forecasts;
+  const forecasts = [web.forecasts,fastForecast].filter(Boolean).sort((a,b)=>String(b.observedAt || '').localeCompare(String(a.observedAt || '')))[0] || data.forecasts || noForecasts();
   // Stored bundles are an independent snapshot, just as for web quotes above.
   // A later file refresh must not mix business details into that snapshot.
   const report = collected ? {} : reportDetails.bundles[company.ticker] || {};
@@ -61,10 +68,12 @@ export function companySnapshot(company, store, details = {}) {
     ...data, company:{...company,basis}, mode:'live',capturedAt:data.capturedAt || null,refresh:refreshStatus,
     quote,
     sources:[...(data.sources || []),...(quote?.source && !(data.sources || []).some(source=>source.url===quote.source.url) ? [quote.source] : [])],
-    financials:records,forecasts,consensus:web.forecasts?.sourceKind==='market_consensus' ? web.forecasts : data.consensus || null,
+    financials:records,forecasts,consensus:forecasts?.sourceKind==='market_consensus' ? forecasts : data.consensus || null,
     prices:web.prices || [],priceBasis:web.priceBasis || null,corporateActions:web.corporateActions || [],
+    historicalForwardPer:collected?.historicalForwardPer || historicalForwardPer.bundles[company.ticker] || null,
     publicSource:{label:'네이버 증권',url:`https://stock.naver.com/domestic/stock/${company.ticker}/info`},
     publicCollection:{status:web.status || 'not_collected',components:web.componentStatus || {},errors:web.componentErrors || []},
+    consensusCollection:collected ? null : consensusMarket.ledger[company.ticker] || null,
     profile:report.profile || data.profile || details[company.ticker]?.profile || web.profile || listingProfile(company),
     revenueMix:report.revenueMix || data.revenueMix || details[company.ticker]?.revenueMix || null,
     businessCollection:{components:report.components || {profile:{status:'not_collected'},revenueMix:{status:'not_collected'}},
@@ -80,10 +89,11 @@ export function screenRow(snapshot) {
   const rows = snapshot.financials.filter(hasFlows).sort((a,b)=>(b.periodEnd || b.period).localeCompare(a.periodEnd || a.period));
   const latest = rows[0];
   const previous = latest && rows.find(row=>samePeriodPrevious(row,latest));
-  return {ticker:company.ticker,name:company.name,market:company.market,sector:company.sector,basis:company.basis,
+  return {ticker:company.ticker,name:company.name,market:company.market,sector:company.simpleSector || simpleSector(company),originalSector:company.sector,basis:company.basis,
     financialPeriod:latest?.period || null,periodEnd:latest?.periodEnd || null,financialFrequency:latest?.frequency || null,
     revenue:latest?.revenue ?? null,operatingProfit:latest?.operatingProfit ?? null,netIncome:latest?.netIncome ?? null,
     opm:latest?.opm ?? null,revenueYoy:latest?.revenueYoy ?? null,operatingYoy:growth(latest?.operatingProfit,previous?.operatingProfit).value,
+    operatingGrowthStatus:growth(latest?.operatingProfit,previous?.operatingProfit).status,
     marketCap:snapshot.quote?.marketCap ?? null,quoteAsOf:snapshot.quote?.asOf || null,quoteObservedAt:snapshot.quote?.observedAt || null,
     per:snapshot.valuation?.per ?? null,pbr:null,valuationBasis:snapshot.valuation?.per!=null ? 'annual_actual' : null,valuationYear:snapshot.valuation?.year ?? null,financialsAvailable:financialsAvailable(snapshot),
     consensusAvailable:!!snapshot.forecasts?.rows?.some(row=>row.status==='estimate') || !!snapshot.consensus?.rows?.length,profileAvailable:!!snapshot.profile && snapshot.profile.sourceKind!=='listing_metadata',

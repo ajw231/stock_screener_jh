@@ -36,6 +36,7 @@ def verify(archive):
     assert not (checkout/'dist').exists()
     steps = [
         ('collector_preflight_first', [sys.executable, '-m', 'unittest', 'discover', '-s', 'test', '-p', 'test_public_collection.py']),
+        ('consensus_preflight', [sys.executable, '-m', 'unittest', 'discover', '-s', 'test', '-p', 'test_consensus_collection.py']),
         ('business_details_preflight', [sys.executable, '-m', 'unittest', 'discover', '-s', 'test', '-p', 'test_report_details.py']),
         ('python_suite', [sys.executable, '-m', 'unittest', 'discover', '-s', 'test', '-p', 'test_*.py']),
         ('source_files', ['node', 'scripts/check-source.mjs']),

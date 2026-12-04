@@ -8,7 +8,7 @@ export function ttmPer(row) {
 
 export function screenRows(rows, filters = {}, sort = { key:'marketCap', direction:'desc' }) {
   const query = String(filters.query || '').trim().toLocaleLowerCase('ko-KR');
-  const limits = Object.fromEntries(['capMin','capMax','revenueYoyMin','opmMin','perMax'].map(key => [key, threshold(filters[key])]));
+  const limits = Object.fromEntries(['capMin','capMax','revenueYoyMin','operatingYoyMin','opmMin','perMax'].map(key => [key, threshold(filters[key])]));
   if (Object.values(limits).some(value => value !== null && !Number.isFinite(value))) return [];
   if (limits.capMin !== null && limits.capMax !== null && limits.capMin > limits.capMax) return [];
   const atLeast = (value, bound, factor = 1) => bound === null || (isNumber(value) && value >= bound * factor);
@@ -22,7 +22,7 @@ export function screenRows(rows, filters = {}, sort = { key:'marketCap', directi
     if (filters.coverage === 'missing' && row.financialsAvailable) return false;
     if (filters.profitable && (!isNumber(row.operatingProfit) || row.operatingProfit <= 0)) return false;
     return atLeast(row.marketCap, limits.capMin, 1e9) && atMost(row.marketCap, limits.capMax, 1e9)
-      && atLeast(row.revenueYoy, limits.revenueYoyMin) && atLeast(row.opm, limits.opmMin)
+      && atLeast(row.revenueYoy, limits.revenueYoyMin) && atLeast(row.operatingYoy, limits.operatingYoyMin) && atLeast(row.opm, limits.opmMin)
       && atMost(ttmPer(row), limits.perMax);
   });
   const key = ['name','ticker','market','sector','financialPeriod',...numericKeys].includes(sort.key) ? sort.key : 'marketCap';

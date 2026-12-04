@@ -76,7 +76,7 @@ jobs:
           sources = json.loads(file.read_text()) .get('sources', {}) if file.exists() else {}
           n = set(sources.get('naver', {}).get('errorCodes', []))
           d = set(sources.get('details', {}).get('errorCodes', []))
-          print(int(bool(n & {'public_access_blocked','rate_limited','public_batch_stopped'})), int(bool(d & {'010','011','012','020','901'})))
+          print(int(bool(n & {'public_access_blocked','rate_limited'}) or ('public_batch_stopped' in n and 'budget_exhausted' not in n)), int(bool(d & {'010','011','012','020','901'})))
           PY
             )
             if [[ "$batch" -gt 1 || -n "$PRIORITY_TICKERS" ]]; then
